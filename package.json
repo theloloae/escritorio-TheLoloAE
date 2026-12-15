@@ -1,0 +1,10 @@
+{
+  "name": "escritorio-virtual-etapa1",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@octokit/rest": "^21.0.2",
+    "@supabase/supabase-js": "^2.47.10"
+  }
+}
