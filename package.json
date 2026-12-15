@@ -1,10 +1,17 @@
 {
-  "name": "escritorio-virtual-etapa1",
-  "version": "1.0.0",
+  "name": "escritorio-virtual-cobertura",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
+  "description": "Escritório Virtual Autônomo na Cobertura — Etapa 1 (backend serverless Vercel + Supabase + Gemini + GitHub + WhatsApp)",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
   "dependencies": {
     "@octokit/rest": "^21.0.2",
-    "@supabase/supabase-js": "^2.47.10"
+    "@supabase/supabase-js": "^2.45.4",
+    "@vercel/functions": "^1.4.2",
+    "web-push": "^3.6.7"
   }
 }

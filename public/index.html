@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escritório Virtual — Etapa 1</title>
+<body style="font-family:system-ui;background:#2a1a45;color:#fff;display:grid;place-items:center;min-height:100vh;margin:0">
+<main style="text-align:center"><h1>🏢 Escritório na Cobertura</h1><p>Backend da Etapa 1 no ar. O cenário chega na Etapa 2.</p><p id="s">…</p></main>
+<script>fetch('/api/health').then(r=>r.json()).then(j=>s.textContent=`${j.local} · fase: ${j.phase}`).catch(()=>s.textContent='sem resposta')</script>
