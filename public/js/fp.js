@@ -1,0 +1,149 @@
+// Modos em primeira pessoa: A) PC da Diretoria · B) Sala de reunião · C) Ideia · D) Caderneta · E) Celular
+import { S, on, emit, api, esc, MOOD, STATUS, first, empById } from './store.js';
+import { portrait } from './portrait.js';
+
+const $ = (s, r = document) => r.querySelector(s), el = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstChild; };
+let cur = null, offs = [];
+const toast = (t, e) => import('./ui.js').then((m) => m.toast(t, e));
+const err = (e) => toast(e.message || String(e), 1);
+const staff = () => S.emps.filter((e) => e.id !== 'eloa');
+
+export function closeFP() {
+  const fp = $('#fp'); fp.classList.remove('show'); document.body.classList.remove('fp'); offs.forEach((f) => f()); offs = []; cur = null;
+  setTimeout(() => { if (!cur) { fp.classList.remove('open'); fp.innerHTML = ''; } }, 460);
+}
+export function openFP(mode, arg) {
+  if (cur === 'B' && mode !== 'B' && S.meeting) return toast('Encerre a reunião antes de sair da mesa.', 1);
+  const fp = $('#fp'); offs.forEach((f) => f()); offs = []; cur = mode; fp.className = 'open fp' + mode; fp.innerHTML = '<div class="scene"></div>';
+  const btn = el('<button class="btn close">' + (mode === 'D' ? 'Fechar Caderno' : mode === 'E' ? 'Guardar Celular' : mode === 'B' ? '' : '✕ Sair') + '</button>'); if (mode !== 'B') { btn.onclick = closeFP; fp.append(btn); }
+  const root = $('.scene', fp); ({ A: modeA, B: modeB, C: modeC, D: modeD, E: modeE })[mode](root, arg);
+  document.body.classList.add('fp'); requestAnimationFrame(() => requestAnimationFrame(() => fp.classList.add('show')));
+}
+const act = (b, fn) => (b.onclick = async () => { b.disabled = true; try { await fn(); } catch (e) { err(e); } b.disabled = false; });
+
+// ===================== A — PC da Diretoria =====================
+function modeA(root, tab = 'gh') {
+  root.innerHTML = '<div class="mon"><div class="tabs"></div><div class="pane"></div></div><div class="desk"></div>';
+  const T = { gh: ['🐙 GitHub', tGH], wa: ['💬 WhatsApp', tWA], mt: ['🗓️ Reunião', tMT], mo: ['📡 Monitoramento', tMO], hr: ['👥 RH / Organograma', tHR] }, tabs = $('.tabs', root), pane = $('.pane', root);
+  const go = async (k) => { tabs.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.k === k)); pane.innerHTML = '<p class="tip">Carregando…</p>'; try { S.settings = k === 'hr' || k === 'mo' ? S.settings : await api('settings'); } catch (e) { err(e); } pane.innerHTML = ''; await T[k][1](pane); };
+  for (const [k, [n]] of Object.entries(T)) { const b = el(`<button data-k="${k}">${n}</button>`); b.onclick = () => go(k); tabs.append(b); }
+  go(tab);
+}
+async function tGH(p) {
+  const s = S.settings, g = s.github || {};
+  p.innerHTML = `<h3>Token do GitHub</h3><div class="g"><div class="r"><input id="pat" type="password" placeholder="${s.has_pat ? '••••••• (já configurado — cole outro para trocar)' : 'Cole o Personal Access Token (repo)'}" autocomplete="off"><button class="btn pri" id="sp">Salvar token</button></div><div class="tip">Guardado só no servidor; nunca volta para esta tela. Também pode ficar na variável GITHUB_PAT.</div></div>
+  <h3>Repositório de trabalho</h3><div class="g"><div class="tip">Atual: <code>${esc(g.owner || '—')}/${esc(g.repo || '—')}</code> · branch <code>${esc(g.main_branch || 'main')}</code></div><div class="r"><button class="btn" id="lr">Carregar meus repositórios</button><select id="rp" disabled><option>—</option></select><select id="br" disabled><option>—</option></select><button class="btn pri" id="sr" disabled>Usar este</button></div>
+  <div class="r"><input id="nn" type="text" placeholder="Nome do novo repositório"><button class="btn" id="cr">Criar repositório (privado)</button></div></div>
+  <h3>Diretriz para a equipe</h3><div class="g"><textarea id="dir" rows="3" placeholder="Ex.: Priorizar o login e a segurança esta semana."></textarea><div class="r"><button class="btn pri" id="sd">Enviar diretriz ao mural</button></div></div>`;
+  act($('#sp', p), async () => { const v = $('#pat', p).value.trim(); if (!v) throw new Error('Cole o token primeiro'); await api('settings', { method: 'PUT', body: { github_pat: v } }); $('#pat', p).value = ''; toast('Token salvo no servidor'); });
+  let repos = []; act($('#lr', p), async () => { repos = await api('github', { method: 'POST', body: { action: 'list_repos' } }); const rp = $('#rp', p); rp.innerHTML = repos.map((r, i) => `<option value="${i}">${esc(r.owner)}/${esc(r.repo)}</option>`).join(''); rp.disabled = false; await loadBr(); });
+  const loadBr = async () => { const r = repos[+$('#rp', p).value]; if (!r) return; const bs = await api('github', { method: 'POST', body: { action: 'branches', owner: r.owner, repo: r.repo } }); const br = $('#br', p); br.innerHTML = bs.map((b) => `<option ${b === r.default_branch ? 'selected' : ''}>${esc(b)}</option>`).join(''); br.disabled = false; $('#sr', p).disabled = false; };
+  $('#rp', p).onchange = () => loadBr().catch(err);
+  act($('#sr', p), async () => { const r = repos[+$('#rp', p).value]; await api('settings', { method: 'PUT', body: { github: { owner: r.owner, repo: r.repo, main_branch: $('#br', p).value } } }); toast('Repositório definido'); modeA($('#fp .scene'), 'gh'); });
+  act($('#cr', p), async () => { const n = $('#nn', p).value.trim(); if (!n) throw new Error('Informe o nome'); await api('github', { method: 'POST', body: { action: 'create_repo', name: n } }); toast('Repositório criado e selecionado'); modeA($('#fp .scene'), 'gh'); });
+  act($('#sd', p), async () => { const v = $('#dir', p).value.trim(); if (!v) throw new Error('Escreva a diretriz'); await api('settings', { method: 'PUT', body: { directive: v } }); $('#dir', p).value = ''; toast('Diretriz enviada'); });
+}
+async function tWA(p) {
+  const w = S.settings.whatsapp || {}, url = location.origin + (S.settings.webhook_path || '/api/whatsapp-webhook'), ck = (b) => (b ? '✅' : '❌');
+  p.innerHTML = `<h3>Conexão WhatsApp Cloud API</h3><div class="g"><div class="it"><span>Token e Phone ID (variáveis da Vercel)</span><span>${ck(w.has_token)} token · ${ck(w.has_phone_id)} phone id · ${ck(w.has_verify_token)} verify token</span></div><div class="it"><span>Status geral</span><b>${w.configured ? '✅ Pronto para enviar' : '⚠️ Falta configurar'}</b></div>
+  <div class="tip">No painel da Meta (WhatsApp → Configuração), use como <b>URL do webhook</b>:<br><code>${esc(url)}</code><br>e como <b>Verify token</b> o mesmo valor da variável <code>WHATSAPP_VERIFY_TOKEN</code>. Assine o campo <code>messages</code>.</div></div>
+  <h3>Seu número (com DDI)</h3><div class="g"><div class="r"><input id="num" type="text" inputmode="numeric" placeholder="5511999998888" value="${esc(w.number_tail ? '' : '')}"><button class="btn pri" id="sn">Salvar número</button><button class="btn" id="tw">Enviar mensagem de teste</button></div><div class="tip">${w.number_tail ? 'Número atual termina em ' + esc(w.number_tail) + '.' : 'Nenhum número salvo ainda.'} Mensagens livres só chegam dentro de 24 h depois da sua última mensagem para o número da empresa — mande um "oi" antes de testar.</div></div>`;
+  act($('#sn', p), async () => { await api('settings', { method: 'PUT', body: { ceo_whatsapp: $('#num', p).value } }); toast('Número salvo'); });
+  act($('#tw', p), async () => { await api('whatsapp-test', { method: 'POST' }); toast('Teste enviado — confira o WhatsApp'); });
+}
+async function tMT(p) {
+  const topics = await api('topics').catch(() => []); S.topics = topics;
+  p.innerHTML = `<h3>Convocar reunião</h3><div class="g"><div class="r" id="pl">${staff().map((e) => `<label class="chk"><input type="checkbox" value="${e.id}" ${['helena'].includes(e.id) ? 'checked' : ''}>${esc(first(e))}</label>`).join('')}</div><textarea id="ag" rows="2" placeholder="Pauta / assunto principal (opcional)"></textarea></div>
+  <h3>Assuntos pendentes</h3><div class="lst" id="tp">${topics.length ? '' : '<div class="tip">Nenhum assunto adiado.</div>'}</div>
+  <div class="r" style="margin-top:12px"><button class="btn pri" id="go">🗓️ Convocar agora</button><input id="at" type="time" style="flex:0 0 120px"><button class="btn" id="sc">Agendar</button></div><div class="tip" style="margin-top:6px">Agendamento vale enquanto esta aba estiver aberta.</div>`;
+  const list = $('#tp', p); for (const t of topics) { const e = empById(t.employee_id), d = el(`<div class="it"><span>${t.status === 'agenda' ? '📌 ' : ''}<b>${esc(t.title)}</b> <small>${e ? '· ' + esc(first(e)) : ''}</small></span><span><button class="btn" data-a="p">${t.status === 'agenda' ? 'Tirar da pauta' : 'Pôr na pauta'}</button> <button class="btn no" data-a="d">🗑️</button></span></div>`);
+    d.querySelector('[data-a=p]').onclick = async () => { try { await api('topics', { method: 'PATCH', body: { id: t.id, status: t.status === 'agenda' ? 'pending' : 'agenda' } }); tMT(p.replaceChildren() || p); } catch (e2) { err(e2); } };
+    d.querySelector('[data-a=d]').onclick = async () => { try { await api('topics', { method: 'DELETE', query: { id: t.id } }); d.remove(); } catch (e2) { err(e2); } }; list.append(d); }
+  const args = () => ({ participants: [...p.querySelectorAll('#pl input:checked')].map((i) => i.value), topicIds: topics.filter((t) => t.status === 'agenda').map((t) => t.id), agenda: $('#ag', p).value.trim() });
+  act($('#go', p), async () => { const a = args(); if (!a.participants.length) throw new Error('Escolha quem participa'); await convoke(a); });
+  act($('#sc', p), async () => { const t = $('#at', p).value, a = args(); if (!t || !a.participants.length) throw new Error('Informe horário e participantes'); sched = { t, a, day: new Date().toDateString() }; toast('Agendada para ' + t); });
+}
+let sched = null; setInterval(() => { if (!sched || S.meeting) return; const n = new Date(), hm = n.toTimeString().slice(0, 5); if (hm >= sched.t && sched.day === n.toDateString()) { const a = sched.a; sched = null; toast('⏰ Hora da reunião!'); convoke(a).catch(err); } }, 15000);
+
+async function convoke(a) {
+  const r = await api('meeting', { method: 'POST', body: { action: 'start', ...a } }); S.meeting = { participants: r.participants || a.participants, agenda: a.agenda, topics: r.topics || [] };
+  const O = window.Office; if (S.demo) for (const id of S.meeting.participants) O.setEmp(id, { status: 'meeting' }); O.setEmp('eloa', { status: 'meeting' });
+  closeFP(); toast('Reunião convocada — a equipe está indo para a sala');
+  const t0 = Date.now(), h = setInterval(() => { const ac = O.sim.actors.get('eloa'); if ((ac?.sit && !ac.path.length && ac.claim?.startsWith('meet')) || Date.now() - t0 > 30000) { clearInterval(h); if (S.meeting) openFP('B'); } }, 400);
+}
+async function tMO(p) {
+  const draw = () => { if (cur !== 'A' || !p.isConnected) return; const rows = staff().map((e) => `<div class="emprow"><span class="av" data-id="${e.id}"></span><div><b>${esc(e.name)}</b> <small>· ${STATUS[e.status] || e.status} · ${MOOD[e.mood] || ''}</small><br><small style="opacity:.7">${esc(e.current_file || e.role)}</small></div><button class="btn" data-id="${e.id}">Ordem</button></div>`).join('');
+    const sel = $('#ord', p)?.value; p.innerHTML = `<h3>Equipe ao vivo</h3>${rows}<h3>Ordem direta</h3><div class="g"><div class="r"><select id="ord">${staff().map((e) => `<option value="${e.id}">${esc(first(e))}</option>`).join('')}</select><input id="ot" type="text" placeholder="Ex.: Pare o que está fazendo e corrija o login"><button class="btn pri" id="os">Enviar</button></div></div>`;
+    p.querySelectorAll('.av').forEach((a) => a.append(portrait(empById(a.dataset.id), 40))); if (sel) $('#ord', p).value = sel;
+    p.querySelectorAll('button[data-id]').forEach((b) => (b.onclick = () => ($('#ord', p).value = b.dataset.id)));
+    act($('#os', p), async () => { const t = $('#ot', p).value.trim(); if (!t) throw new Error('Escreva a ordem'); await api('internal-chat', { method: 'POST', body: { employee_id: $('#ord', p).value, text: t } }); toast('Ordem enviada'); $('#ot', p).value = ''; }); };
+  draw(); const id = setInterval(() => { if (!$('#ot', p)?.value) draw(); }, 2500); offs.push(() => clearInterval(id));
+}
+function tHR(p) {
+  const draw = () => { p.innerHTML = `<div class="r" style="margin-bottom:10px"><h3 style="margin:0;flex:1">Organograma</h3><button class="btn pri" id="nw">+ Contratar</button></div>` + staff().map((e) => `<div class="emprow"><span class="av" data-id="${e.id}"></span><div><b>${esc(e.name)}</b><br><small>${esc(e.role)} · ${e.model} · prioridade ${e.priority}</small></div><span><button class="btn" data-e="${e.id}">Editar</button> <button class="btn no" data-f="${e.id}">Demitir</button></span></div>`).join('');
+    p.querySelectorAll('.av').forEach((a) => a.append(portrait(empById(a.dataset.id), 40))); $('#nw', p).onclick = () => form(); p.querySelectorAll('[data-e]').forEach((b) => (b.onclick = () => form(empById(b.dataset.e))));
+    p.querySelectorAll('[data-f]').forEach((b) => (b.onclick = async () => { const e = empById(b.dataset.f); if (!confirm(`Demitir ${e.name}? Helena redistribui as tarefas dela.`)) return; try { await api('hr', { method: 'DELETE', query: { id: e.id } }); S.emps = S.emps.filter((x) => x.id !== e.id); toast(e.name + ' desligado(a)'); draw(); } catch (er) { err(er); } })); };
+  const C = (v, d) => (/^#/.test(v || '') ? v : d);
+  const form = (e = {}) => { const sp = e.sprite || {}, tr = e.traits || {}; p.innerHTML = `<h3>${e.id ? 'Editar ' + esc(e.name) : 'Contratar funcionário'}</h3><div class="g"><input id="n" type="text" placeholder="Nome" value="${esc(e.name || '')}"><input id="c" type="text" placeholder="Cargo" value="${esc(e.role || '')}">
+    <div class="r"><select id="m">${['pro', 'flash', 'flash-lite'].map((m) => `<option ${e.model === m ? 'selected' : ''}>${m}</option>`).join('')}</select><select id="pr">${['alta', 'media', 'baixa'].map((m) => `<option ${e.priority === m ? 'selected' : ''}>${m}</option>`).join('')}</select><select id="rm"><option value="big" ${e.room === 'big' ? 'selected' : ''}>Sala grande</option><option value="own" ${e.room === 'own' ? 'selected' : ''}>Sala própria</option></select></div>
+    <textarea id="pe" rows="2" placeholder="Personalidade">${esc(e.personality || '')}</textarea><textarea id="fu" rows="2" placeholder="Função exata (o que faz e o que NÃO faz)">${esc(e.function_desc || '')}</textarea>
+    <div class="r"><label class="chk">Pele <input id="sk" type="color" value="${C(sp.skin, '#f1c27d')}"></label><label class="chk">Cabelo <input id="ha" type="color" value="${C(sp.hair, '#3b2a20')}"></label><label class="chk">Roupa <input id="ou" type="color" value="${C(sp.outfit, '#6a5acd')}"></label></div>
+    <div class="r"><label class="chk"><input id="pa" type="checkbox" ${e.proactive ? 'checked' : ''}>Proativo (hora extra)</label><label class="chk"><input id="pi" type="checkbox" ${e.proposes_ideas ? 'checked' : ''}>Propõe ideias</label></div>
+    <div class="r"><label class="chk">Atraso (min) <input id="lm" type="number" min="0" max="60" style="width:70px" value="${tr.late_minutes || 0}"></label><label class="chk">Supervisor <select id="sv"><option value="">—</option>${staff().filter((x) => x.id !== e.id).map((x) => `<option value="${x.id}" ${tr.supervised_by === x.id ? 'selected' : ''}>${esc(first(x))}</option>`).join('')}</select></label></div>
+    <div class="r"><button class="btn pri" id="ok">Salvar</button><button class="btn" id="cn">Cancelar</button></div></div>`;
+    $('#cn', p).onclick = draw; act($('#ok', p), async () => { const b = { name: $('#n', p).value.trim(), role: $('#c', p).value.trim(), model: $('#m', p).value, priority: $('#pr', p).value, room: $('#rm', p).value, personality: $('#pe', p).value, function_desc: $('#fu', p).value || $('#c', p).value, proactive: $('#pa', p).checked, proposes_ideas: $('#pi', p).checked, sprite: { skin: $('#sk', p).value, hair: $('#ha', p).value, outfit: $('#ou', p).value }, traits: { ...tr, late_minutes: +$('#lm', p).value || 0, supervised_by: $('#sv', p).value || undefined } };
+      if (!b.name || !b.role) throw new Error('Nome e cargo são obrigatórios'); if (e.id) await api('hr', { method: 'PATCH', body: { id: e.id, ...b } }); else await api('hr', { method: 'POST', body: b }); toast('Salvo!');
+      if (S.demo) { if (e.id) Object.assign(e, b); else S.emps.push({ id: b.name.toLowerCase().replace(/\W/g, ''), active: true, status: 'working', mood: 'focused', ...b }); }
+      draw(); }); };
+  draw();
+}
+
+// ===================== B — Sala de reunião =====================
+function modeB(root) {
+  const m = S.meeting; if (!m) return closeFP(); const ids = m.participants.filter((i) => i !== 'eloa'), wb = S.settings?.whiteboard;
+  root.innerHTML = `<div class="wb"><h3>📋 Daily · ${esc(wb?.repo || 'sem repositório')}</h3><p>${esc(wb?.summary || 'Sem resumo da Daily hoje.')}</p>${(wb?.tasks || []).length ? '<ul>' + wb.tasks.map((t) => `<li>${esc(t)}</li>`).join('') + '</ul>' : ''}${m.agenda ? `<p class="rp">Pauta: ${esc(m.agenda)}</p>` : ''}</div><div class="ppl"></div>
+  <div class="tbl"><div class="log" id="lg"></div><div class="r"><input id="tx" type="text" placeholder="Fale com a equipe… (só a Helena e os especialistas envolvidos respondem)"><button class="btn pri" id="sy">Falar</button></div><div class="r"><input id="cl" type="text" placeholder="Fala de encerramento (opcional)"><button class="btn no" id="en">Encerrar Reunião</button></div></div>`;
+  const ppl = $('.ppl', root); const cells = {}; for (const id of ids) { const e = empById(id); if (!e) continue; const d = el(`<div class="pp"><div class="sp"></div></div>`); d.append(portrait(e, 76, 'attentive')); d.append(el(`<div>${esc(first(e))}</div>`)); ppl.append(d); cells[id] = d; }
+  const hand = setInterval(() => { const k = Object.values(cells); if (!k.length) return; const c = k[(Math.random() * k.length) | 0]; if (!c.classList.contains('talk')) { c.classList.add('hand'); setTimeout(() => c.classList.remove('hand'), 1800); } }, 2600); offs.push(() => clearInterval(hand));
+  const log = (t, w) => { const d = el(`<div>${w ? `<b>${esc(w)}:</b> ` : '🧑‍💼 '}${esc(t)}</div>`); $('#lg', root).append(d); d.scrollIntoView(); };
+  const talk = (id, t) => { const c = cells[id]; if (!c) return; $('.sp', c).textContent = t; c.classList.add('talk'); setTimeout(() => c.classList.remove('talk'), 6000); };
+  act($('#sy', root), async () => { const t = $('#tx', root).value.trim(); if (!t) return; $('#tx', root).value = ''; log(t); const r = await api('meeting', { method: 'POST', body: { action: 'say', text: t } }); for (const x of r.replies || []) { const e = empById(x.employee_id); log(x.text, e && first(e)); talk(x.employee_id, x.text); } });
+  $('#tx', root).onkeydown = (e) => { if (e.key === 'Enter') $('#sy', root).click(); };
+  act($('#en', root), async () => { const r = await api('meeting', { method: 'POST', body: { action: 'end', closing: $('#cl', root).value.trim() } });
+    const O = window.Office; if (S.demo) for (const id of m.participants) O.setEmp(id, { status: 'working' }); O.setEmp('eloa', { status: 'working' }); S.meeting = null; S.settings = null; closeFP(); toast(r.summary ? 'Reunião encerrada: ' + String(r.summary).slice(0, 90) : 'Reunião encerrada'); });
+  log('Reunião aberta. Você está na cabeceira da mesa.');
+}
+
+// ===================== C — Ideia =====================
+function modeC(root, id) {
+  const p = S.proposals.find((x) => x.employee_id === id && ['pending', 'explained'].includes(x.status)), e = empById(id); if (!p || !e) return closeFP();
+  root.innerHTML = `<div class="card"><div class="sh"><span id="pp"></span><div><b>${esc(e.name)}</b><br><small style="opacity:.8">bateu na sua mesa com uma ideia 💡</small></div></div><h3>${esc(p.title)}</h3><p>${esc(p.summary || '')}</p>${p.url ? `<p>🔗 <a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(p.url)}</a></p>` : ''}<div class="why" id="ex" style="${p.explanation ? '' : 'display:none'}">${esc(p.explanation || '')}</div><div class="r" style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" data-d="explain">Me explica melhor</button><button class="btn ok" data-d="authorize">Autorizar Ideia</button><button class="btn" data-d="postpone">Adiar</button><button class="btn no" data-d="refuse">Recusar</button></div></div>`;
+  $('#pp', root).append(portrait(e, 64, 'happy'));
+  root.querySelectorAll('[data-d]').forEach((b) => act(b, async () => { const d = b.dataset.d, r = await api('decisions', { method: 'POST', body: { type: 'proposal', id: p.id, decision: d } });
+    if (d === 'explain') { p.explanation = r.explanation; p.status = 'explained'; const x = $('#ex', root); x.textContent = r.explanation; x.style.display = ''; return; }
+    p.status = d; S.proposals = S.proposals.filter((q) => q.id !== p.id); window.Office.cb.onProposal(S.proposals); toast({ authorize: 'Ideia autorizada — virou tarefa!', postpone: 'Adiada: vai para os assuntos da próxima reunião', refuse: 'Ideia recusada' }[d]); closeFP(); }));
+}
+
+// ===================== D — Caderneta =====================
+async function modeD(root) {
+  root.innerHTML = '<div class="nb"><h3>📓 Caderneta de tarefas</h3><p>Carregando…</p></div>';
+  let rows = []; try { rows = S.demo ? [{ title: 'Finalizar login', employee_id: 'caio', status: 'doing', steps: ['Rota /login', 'Hash de senha', 'Testes'], current_step: 1 }, { title: 'Novo layout da home', employee_id: 'luna', status: 'in_review', steps: ['Wireframe', 'Componentes'], current_step: 2 }, { title: 'Corrigir rótulos de acessibilidade', employee_id: 'gabi', status: 'todo', steps: [], current_step: 0 }, { title: 'README do projeto', employee_id: 'theo', status: 'done', steps: [], current_step: 0 }] : (await S.sb.from('tasks').select('*').order('created_at', { ascending: false }).limit(60)).data || []; } catch (e) { err(e); }
+  const by = (st) => rows.filter((t) => st.includes(t.status)), who = (t) => (empById(t.employee_id) ? ` <small>(${esc(first(empById(t.employee_id)))})</small>` : '');
+  const doing = by(['doing', 'in_review']).map((t) => `<h4>${esc(t.title)}${who(t)} ${t.status === 'in_review' ? '· em revisão' : ''}</h4><ol>${(t.steps || []).map((s, i) => `<li class="${i < t.current_step ? 'dn' : i === t.current_step ? 'cur' : ''}">${esc(typeof s === 'string' ? s : s.title || '')}</li>`).join('')}</ol>`).join('');
+  $('.nb', root).innerHTML = `<h3>📓 Caderneta de tarefas</h3><h4>✅ Concluídas</h4>${by(['done']).map((t) => `<p class="dn">${esc(t.title)}${who(t)}</p>`).join('') || '<p>—</p>'}<h4>⚙️ Em andamento</h4>${doing || '<p>—</p>'}<h4>🕒 Pendentes</h4>${by(['todo']).map((t) => `<p>• ${esc(t.title)}${who(t)}</p>`).join('') || '<p>—</p>'}`;
+}
+
+// ===================== E — Celular =====================
+async function modeE(root, id) {
+  root.innerHTML = '<div class="ph"><header></header><div class="body"></div><div class="qk" hidden></div><footer hidden><input id="mt" type="text" placeholder="Mensagem"><button class="btn pri" id="ms">➤</button></footer></div>';
+  const hd = $('header', root), body = $('.body', root), qk = $('.qk', root), ft = $('footer', root);
+  const list = () => { hd.textContent = '💬 Equipe'; body.innerHTML = ''; qk.hidden = ft.hidden = true;
+    for (const e of staff()) { const d = el(`<div class="ct"><span></span><div><b>${esc(e.name)}</b><small>${esc(e.role)} · ${STATUS[e.status] || e.status}</small></div><span class="badge" style="position:static;display:${S.unread[e.id] ? 'block' : 'none'}">${S.unread[e.id] || ''}</span></div>`); d.firstChild.replaceWith(portrait(e, 44)); d.onclick = () => chat(e.id); body.append(d); } };
+  const bub = (t, me) => { const b = el(`<div class="bb ${me ? 'me' : 'he'}">${esc(t)}</div>`); body.append(b); b.scrollIntoView(); return b; };
+  const chat = async (eid) => { const e = empById(eid); hd.innerHTML = ''; const back = el('<button class="btn">‹</button>'); back.onclick = list; hd.append(back, portrait(e, 34), el(`<span>${esc(e.name)}</span>`)); body.innerHTML = ''; qk.hidden = ft.hidden = false; S.unread[eid] = 0; emit('unread');
+    let h = { quick: [], history: [] }; try { h = await api('internal-chat', { query: { employee_id: eid } }); } catch (er) { err(er); }
+    h.history.forEach((m) => bub(m.body, m.sender === 'ceo')); qk.innerHTML = ''; for (const q of h.quick) { const b = el(`<button>${esc(q.label)}</button>`); b.onclick = () => send({ key: q.key }, q.label); qk.append(b); }
+    const send = async (payload, label) => { bub(label, true); const w = bub('digitando…'); try { const r = await api('internal-chat', { method: 'POST', body: { employee_id: eid, ...payload } }); w.textContent = r.reply || r.text || 'Anotado!'; } catch (er) { w.textContent = '⚠️ ' + er.message; } w.scrollIntoView(); };
+    $('#ms', root).onclick = () => { const i = $('#mt', root), t = i.value.trim(); if (t) { i.value = ''; send({ text: t }, t); } }; $('#mt', root).onkeydown = (ev) => { if (ev.key === 'Enter') $('#ms', root).click(); }; };
+  id ? chat(id) : list(); const h = () => { if (cur === 'E' && !hd.querySelector('button')) list(); }; on('unread', h);
+}

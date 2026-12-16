@@ -1,7 +1,7 @@
 import { waitUntil } from '@vercel/functions';
 import { sb, must } from '../lib/supabase.js';
 import { ceoMessage } from '../lib/chat.js';
-import { sendWhatsApp, validSignature, extractTexts } from '../lib/whatsapp.js';
+import { sendWhatsApp, validSignature, extractTexts, ceoNumber } from '../lib/whatsapp.js';
 export const config = { api: { bodyParser: false } };
 const raw = async (req) => { const c = []; for await (const x of req) c.push(x); return Buffer.concat(c).toString('utf8'); };
 
@@ -16,8 +16,9 @@ export default async function handler(req, res) {
   let payload; try { payload = JSON.parse(body); } catch { return res.status(400).end(); }
   res.status(200).end('ok');   // responde rápido; processa em segundo plano
   waitUntil((async () => {
+    const ceo = await ceoNumber();
     for (const m of extractTexts(payload)) {
-      if (m.from.replace(/\D/g, '') !== (process.env.CEO_WHATSAPP_NUMBER || '').replace(/\D/g, '')) continue;  // só a Eloá
+      if (!ceo || m.from.replace(/\D/g, '') !== ceo) continue;  // só a Eloá
       const { error } = await sb().from('processed_wa_messages').insert({ id: m.id });
       if (error) continue;  // duplicado (a Meta reenvia)
       try { const { reply, tasks_created } = await ceoMessage('helena', m.text, 'whatsapp'); await sendWhatsApp(tasks_created ? `${reply}\n✅ ${tasks_created} tarefa(s) criada(s)` : reply); }

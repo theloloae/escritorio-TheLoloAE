@@ -8,6 +8,8 @@ export default handle(async (req) => {
   switch (q.action) {
     case 'create_repo': { const r = await gh.createRepo({ name: q.name, description: q.description, private: q.private !== false });
       await setSetting('github', { ...(await getSetting('github', {})), owner: r.owner, repo: r.repo, main_branch: r.main_branch }); return r; }
+    case 'list_repos': return gh.listRepos();
+    case 'branches': return gh.listBranches(q.owner, q.repo);
     case 'tree': return gh.listTree(q.branch);
     case 'read': return { content: await gh.readFile(q.path, q.branch) };
     default: throw bad('action inválida');

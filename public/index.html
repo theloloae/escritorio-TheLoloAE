@@ -1,5 +1,35 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Escritório Virtual — Etapa 1</title>
-<body style="font-family:system-ui;background:#2a1a45;color:#fff;display:grid;place-items:center;min-height:100vh;margin:0">
-<main style="text-align:center"><h1>🏢 Escritório na Cobertura</h1><p>Backend da Etapa 1 no ar. O cenário chega na Etapa 2.</p><p id="s">…</p></main>
-<script>fetch('/api/health').then(r=>r.json()).then(j=>s.textContent=`${j.local} · fase: ${j.phase}`).catch(()=>s.textContent='sem resposta')</script>
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Escritório na Cobertura</title><meta name="theme-color" content="#2a1a45"><link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="ui.css">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#1b1233;font-family:system-ui,sans-serif;color:#fff;touch-action:none}
+  canvas{display:block;width:100vw;height:100vh;image-rendering:pixelated;cursor:grab}
+  canvas.drag{cursor:grabbing} canvas.hand{cursor:pointer}
+  #ui{position:fixed;right:12px;bottom:84px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 24px)}
+  #ui button{background:rgba(30,18,55,.82);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:8px 11px;font:600 12px system-ui;cursor:pointer;backdrop-filter:blur(6px)}
+  #ui button:hover{background:rgba(70,40,120,.9)} #ui button.on{background:#7b3fc4;border-color:#c9a2ff}
+  .seg{display:flex;gap:0} .seg button{border-radius:0} .seg button:first-child{border-radius:10px 0 0 10px} .seg button:last-child{border-radius:0 10px 10px 0}
+  #tip{position:fixed;pointer-events:none;background:rgba(20,12,40,.92);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:8px 10px;font:12px/1.35 system-ui;max-width:240px;display:none;z-index:5}
+  #tip b{display:block;font-size:13px} #tip i{opacity:.75}
+  #gate{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#3a2266,#150d28);z-index:10}
+  #gate form{display:grid;gap:10px;width:min(320px,86vw);text-align:center} #gate h1{font-size:20px;margin:0 0 4px}
+  #gate input{padding:11px;border-radius:10px;border:1px solid #6b4aa8;background:#20123d;color:#fff;font-size:15px} #gate button{padding:11px;border:0;border-radius:10px;background:#7b3fc4;color:#fff;font-weight:700;font-size:15px}
+  #gate p{margin:0;font-size:13px;opacity:.8;min-height:16px} #gate .err{color:#ff9aa8;opacity:1}
+</style></head><body>
+<canvas id="cv"></canvas><div id="tip"></div>
+<div id="hud">
+  <div id="tl" class="glass"><div class="row"><span id="tok">⚡ …</span><span id="cd"></span></div><div id="bar"><div id="barf"></div><i></i></div><small id="ceoRes"></small></div>
+  <div id="tr" class="glass"><span id="clock">--:--:--</span><span id="shift">…</span><span id="wx"></span>
+    <div class="seg" id="walls"><button data-m="raised" title="Paredes levantadas">▮ Altas</button><button data-m="cut" class="on" title="Paredes recortadas">▬ Recortadas</button><button data-m="down" title="Paredes abaixadas">▁ Baixas</button></div>
+    <button class="ib" id="bPhone" title="Celular">📱<span class="badge" id="phBadge"></span></button><div style="position:relative"><button class="ib" id="bSnd" title="Som">🔊</button><div id="snd" class="glass"></div></div></div>
+  <div id="leaves"></div><div id="team" class="glass"></div>
+</div>
+<div id="fp"></div><div id="modal"></div><div id="toast"></div>
+<div id="ui">
+  <button id="bFollow">🎥 Seguir Eloá</button>
+  <button id="bOut">−</button><button id="bIn">+</button><button id="bExt">🌆 Vista externa</button>
+</div>
+<div id="gate"><form id="loginForm"><h1>🏢 Escritório na Cobertura</h1><p id="gmsg">Carregando…</p>
+  <input id="em" type="email" placeholder="e-mail da Eloá" autocomplete="username" hidden><input id="pw" type="password" placeholder="senha" autocomplete="current-password" hidden><button id="go" hidden>Entrar</button></form></div>
+<script type="module" src="js/main.js"></script>
+</body></html>
