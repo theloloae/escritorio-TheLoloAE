@@ -121,3 +121,8 @@ body.fp #vig{opacity:0}
 .desk .cup{position:absolute;left:calc(50% - min(360px,48vw));bottom:3vh;font-size:30px;filter:drop-shadow(0 6px 5px #0008)}
 .desk .lamp{position:absolute;right:6vw;bottom:5vh;width:6px;height:80px;background:#222;border-radius:3px}.desk .lamp:before{content:"";position:absolute;left:-26px;top:-14px;width:56px;height:20px;border-radius:30px 30px 4px 4px;background:#ffd36b;box-shadow:0 0 60px 20px rgba(255,205,120,.35)}
 .tabs{padding:6px 8px 0;background:#241c42}.tabs button{border-radius:8px 8px 0 0}
+.scr.w1{}
+.scr.w2{background:linear-gradient(160deg,#0f3d3e,#1f7a6d 60%,#a8e6cf)!important}
+.scr.w3{background:linear-gradient(#1b1b2f,#2d2d4a 50%,#16213e)!important}
+.mmap{margin-top:8px;color:#223;font:13px system-ui;max-width:700px}.mmr{margin:0;padding-left:18px}.mmr ul{padding-left:18px}.mmr li{margin:2px 0}.mmr em{opacity:.6;font-style:normal;font-size:12px}
+.mmf{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.mmf input,.mmf select{background:#fff;color:#223;border:1px solid #9aa;border-radius:8px;padding:5px 7px;font-size:12.5px}.mmx{background:none;border:0;color:#a02a3a;cursor:pointer;font-weight:700}

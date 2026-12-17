@@ -23,9 +23,11 @@ const act = (b, fn) => (b.onclick = async () => { b.disabled = true; try { await
 
 // ===================== A — PC da Diretoria =====================
 function modeA(root, tab = 'gh') {
-  root.innerHTML = '<div class="mon"><i class="cam"></i><div class="scr"><div class="ico"><span>📁<br>Projetos</span><span>🌐<br>Sites</span><span>🗑️<br>Lixeira</span></div><div class="win"><div class="tb"><span>🏢 Mulareks — Diretoria</span><b>—</b><b>▢</b><b class="x" id="wx">✕</b></div><div class="tabs"></div><div class="pane"></div></div><div class="taskbar"><span class="st">⊞ Iniciar</span><span class="app">🏢 Mulareks</span><span class="app dim">🌐 Navegador</span><span class="tray" id="trc"></span></div></div></div><div class="desk"><i class="lamp"></i><div class="kb"></div><div class="ms"></div><div class="cup">☕</div></div>';
-  $('#wx', root).onclick = closeFP; const clk = () => { const t = $('#trc', root); if (t) t.textContent = '🔊 📶  ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' }) + '  ' + new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }); }; clk(); const ci = setInterval(clk, 20000); offs.push(() => clearInterval(ci));
-  const T = { gh: ['🐙 GitHub', tGH], wa: ['💬 WhatsApp', tWA], mt: ['🗓️ Reunião', tMT], mo: ['📡 Monitoramento', tMO], hr: ['👥 RH / Organograma', tHR] }, tabs = $('.tabs', root), pane = $('.pane', root);
+  root.innerHTML = '<div class="mon"><i class="cam"></i><div class="scr"><div class="ico"><span>📁<br>Projetos</span><span>🌐<br>Sites</span><span>🗑️<br>Lixeira</span></div><div class="win"><div class="tb"><span>🏢 Mulareks — Diretoria</span><b>—</b><b>▢</b><b class="x" id="wx">✕</b></div><div class="tabs"></div><div class="pane"></div></div><div class="taskbar"><span class="st">⊞ Iniciar</span><span class="app">🏢 Mulareks</span><span class="app dim" id="wpb" style="cursor:pointer">🖼️ Plano de fundo</span><span class="tray" id="trc"></span></div></div></div><div class="desk"><i class="lamp"></i><div class="kb"></div><div class="ms"></div><div class="cup">☕</div></div>';
+  $('#wx', root).onclick = closeFP;
+  const WALLS = ['w1', 'w2', 'w3'], sc = $('.scr', root); let wi = 0; try { wi = Math.max(0, WALLS.indexOf(localStorage.getItem('pc.wall'))); } catch { /* ignore */ }
+  sc.classList.add(WALLS[wi]); $('#wpb', root).onclick = () => { sc.classList.remove(...WALLS); wi = (wi + 1) % WALLS.length; sc.classList.add(WALLS[wi]); try { localStorage.setItem('pc.wall', WALLS[wi]); } catch { /* ignore */ } }; const clk = () => { const t = $('#trc', root); if (t) t.textContent = '🔊 📶  ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' }) + '  ' + new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }); }; clk(); const ci = setInterval(clk, 20000); offs.push(() => clearInterval(ci));
+  const T = { gh: ['🐙 GitHub', tGH], wa: ['💬 WhatsApp', tWA], mt: ['🗓️ Reunião', tMT], mo: ['📡 Monitoramento', tMO], hr: ['👥 RH / Organograma', tHR], nv: ['🌐 Navegador', tNV] }, tabs = $('.tabs', root), pane = $('.pane', root);
   const go = async (k) => { offs.forEach((f) => f()); offs = []; tabs.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.k === k)); pane.innerHTML = '<p class="tip">Carregando…</p>'; try { S.settings = k === 'hr' || k === 'mo' ? S.settings : await api('settings'); } catch (e) { err(e); } pane.innerHTML = ''; await T[k][1](pane); };
   for (const [k, [n]] of Object.entries(T)) { const b = el(`<button data-k="${k}">${n}</button>`); b.onclick = () => go(k); tabs.append(b); }
   go(tab);
@@ -104,6 +106,7 @@ function modeB(root) {
   const m = S.meeting; if (!m) return closeFP(); const ids = m.participants.filter((i) => i !== 'eloa'), wb = S.settings?.whiteboard;
   root.innerHTML = `<div class="wb"><h3>📋 Daily · ${esc(wb?.repo || 'sem repositório')}</h3><p>${esc(wb?.summary || 'Sem resumo da Daily hoje.')}</p>${(wb?.tasks || []).length ? '<ul>' + wb.tasks.map((t) => `<li>${esc(t)}</li>`).join('') + '</ul>' : ''}${m.agenda ? `<p class="rp">Pauta: ${esc(m.agenda)}</p>` : ''}</div><div class="ppl"></div>
   <div class="tbl"><div class="log" id="lg"></div><div class="r"><input id="tx" type="text" placeholder="Fale com a equipe… (só a Helena e os especialistas envolvidos respondem)"><button class="btn pri" id="sy">Falar</button></div><div class="r"><input id="cl" type="text" placeholder="Fala de encerramento (opcional)"><button class="btn no" id="en">Encerrar Reunião</button></div></div>`;
+  renderMM(root);
   const ppl = $('.ppl', root); const cells = {}; for (const id of ids) { const e = empById(id); if (!e) continue; const d = el(`<div class="pp"><div class="sp"></div></div>`); d.append(portrait(e, 76, 'attentive')); d.append(el(`<div>${esc(first(e))}</div>`)); ppl.append(d); cells[id] = d; }
   const hand = setInterval(() => { const k = Object.values(cells); if (!k.length) return; const c = k[(Math.random() * k.length) | 0]; if (!c.classList.contains('talk')) { c.classList.add('hand'); setTimeout(() => c.classList.remove('hand'), 1800); } }, 2600); offs.push(() => clearInterval(hand));
   const log = (t, w) => { const d = el(`<div>${w ? `<b>${esc(w)}:</b> ` : '🧑‍💼 '}${esc(t)}</div>`); $('#lg', root).append(d); d.scrollIntoView(); };
@@ -160,4 +163,23 @@ function modeM(root) {
   ${rank.length > 1 ? `<div class="pn b" style="--r:3deg;min-width:190px"><i class="pin"></i><small>🏆 Placar da semana</small>${rank.map((r, i) => `<b>${['🥇', '🥈', '🥉'][i]} ${esc(first(empById(r[0])) || r[0])} — ${r[1]} pts</b>`).join('')}</div>` : ''}</div>
   <div class="mn">${notes || '<div class="pn y"><i class="pin"></i><b>Ainda sem post-its. A equipe está começando o dia!</b></div>'}</div></div>`;
   if (win) $('#wp', root).append(portrait(win, 120, 'happy'));
+}
+
+// ---------- Navegador simulado (conteúdo do mundo da Mulareks) ----------
+async function tNV(p) {
+  const news = [['Mulareks lança painel de métricas ao vivo', 'Startup de criação de sites chega a 14 entregas no trimestre'], ['Concorrente Pixelwave capta R$ 8 mi', 'Rival aposta em sites com IA e corta preço em 20%'], ['Bolsa fecha em alta puxada por tecnologia', 'Índice sobe 1,2% com otimismo em startups de software'], ['Mercado de sites: freelancers pressionados', 'Pesquisa fictícia aponta queda de 15% em orçamentos pequenos']];
+  const stocks = [['MLRK3 · Mulareks', '+2,4%'], ['PXWV4 · Pixelwave', '-1,1%'], ['NETX · Índice de tecnologia', '+0,6%']];
+  const vids = [['Como montamos um site em 1 dia 🛠️', '12 mil views'], ['Reagindo ao código da Viktor 😂', '8 mil views'], ['O cachorro da copa rouba o show 🐶', '40 mil views']];
+  p.innerHTML = `<h3>🌐 Notícias</h3><div class="lst">${news.map(([t, d]) => `<div class="it"><span><b>${esc(t)}</b><br><small>${esc(d)}</small></span></div>`).join('')}</div><h3 style="margin-top:12px">📈 Bolsa</h3><div class="lst">${stocks.map(([s, v]) => `<div class="it"><span>${esc(s)}</span><b style="color:${v.startsWith('-') ? '#ff6b7d' : '#5fd68a'}">${v}</b></div>`).join('')}</div><h3 style="margin-top:12px">▶ Vídeos</h3><div class="lst">${vids.map(([t, v]) => `<div class="it"><span>${esc(t)}</span><small>${v}</small></div>`).join('')}</div><h3 style="margin-top:12px">🧭 Rede social</h3><div class="tip">Ainda em construção: o feed interno da equipe entra na próxima rodada.</div>`;
+}
+// ---------- Mapa mental no quadro branco (salvo no navegador) ----------
+function renderMM(root) {
+  const wb = $('.wb', root); if (!wb) return; const box = el('<div class="mmap"></div>'); wb.append(box);
+  const load = () => { try { return JSON.parse(localStorage.getItem('mindmap')) || []; } catch { return []; } }, save = (a) => { try { localStorage.setItem('mindmap', JSON.stringify(a)); } catch { /* ignore */ } };
+  const draw = () => { const nodes = load(), kids = (pid) => nodes.filter((n) => (n.p || '') === pid);
+    const rec = (pid) => kids(pid).map((n) => `<li><b>${esc(n.t)}</b>${n.o ? ` <em>· ${esc(first(empById(n.o)) || n.o)}</em>` : ''} <button class="mmx" data-d="${esc(n.id)}">×</button><ul>${rec(n.id)}</ul></li>`).join('');
+    box.innerHTML = `<h4 style="margin:6px 0 2px;font-size:13px;color:#2b4a8a">🧠 Mapa mental</h4><ul class="mmr">${rec('') || '<li><i>Comece pelo tema central.</i></li>'}</ul><div class="mmf"><input class="mmt" placeholder="Ex.: Login, Pagamentos"><select class="mmo"><option value="">(sem pessoa)</option>${staff().map((e) => `<option value="${e.id}">${esc(first(e))}</option>`).join('')}</select><select class="mmp"><option value="">Tema central</option>${nodes.map((n) => `<option value="${esc(n.id)}">${esc(n.t)}</option>`).join('')}</select><button class="mma btn">+ Adicionar</button></div>`;
+    box.querySelector('.mma').onclick = () => { const t = box.querySelector('.mmt').value.trim(); if (!t) return; const a = load(); a.push({ id: Date.now().toString(36), t, o: box.querySelector('.mmo').value, p: box.querySelector('.mmp').value }); save(a); draw(); };
+    box.querySelectorAll('.mmx').forEach((b) => (b.onclick = () => { const a = load(); const drop = (id) => { a.filter((n) => n.p === id).forEach((n) => drop(n.id)); const i = a.findIndex((n) => n.id === id); if (i >= 0) a.splice(i, 1); }; drop(b.dataset.d); save(a); draw(); })); };
+  draw();
 }

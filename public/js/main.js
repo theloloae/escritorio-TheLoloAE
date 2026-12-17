@@ -123,6 +123,7 @@ function pick(sx, sy) {
   const p = toWorld(sx, sy); let best = null, bd = 1e9;
   for (const a of sim.actors.values()) if (a.present) { const d = Math.hypot(p.x - a.x, p.y - (a.y - 10)); if (d < 11 && d < bd) { bd = d; best = { kind: 'actor', a }; } }
   if (best) return best;
+  const sp = window.Office?.sim?.pet; if (sp && Math.hypot(p.x - sp.x, p.y - sp.y + 4) < 14) return { kind: 'pet' };
   for (const h of scene.hits) if (Math.hypot(p.x - h.x, p.y - h.y) < h.r + 2) return h;
   const eloa = sim.L?.seats.eloa; if (eloa && Math.abs(p.x - eloa.desk.x) < 26 && Math.abs(p.y - eloa.desk.y) < 12) return { kind: 'ceo-desk', x: eloa.desk.x, y: eloa.desk.y, r: 24 };
   return null;
@@ -141,7 +142,7 @@ cv.addEventListener('pointermove', (e) => {
     tip.innerHTML = a ? `<b>${a.emp.name}</b>${a.emp.role}<br><i>${a.emp.status} · ${a.emp.mood}</i><br>${a.emp.mood_reason || ''}` : hover.kind === 'notebook' ? '<b>📓 Caderneta de tarefas</b>clique para abrir' : hover.kind === 'mural' ? '<b>📌 Mural de Conquistas & Bugs</b>clique para abrir' : '<b>💻 Computador da Diretoria</b>clique para abrir'; } else tip.style.display = 'none';
 });
 const up = (e) => { const was = ptrs.size; ptrs.delete(e.pointerId); pinch = 0; cv.classList.remove('drag');
-  if (was === 1 && moved < 6) { const h = pick(e.clientX, e.clientY); if (h) emit(h.kind === 'actor' ? 'office:employee' : h.kind === 'notebook' ? 'office:notebook' : h.kind === 'mural' ? 'office:mural' : 'office:ceo-desk', { id: h.a?.id || h.id }); } };
+  if (was === 1 && moved < 6) { const h = pick(e.clientX, e.clientY); if (h) emit(h.kind === 'actor' ? 'office:employee' : h.kind === 'notebook' ? 'office:notebook' : h.kind === 'mural' ? 'office:mural' : h.kind === 'pet' ? 'office:pet' : h.kind === 'arcade' ? 'office:arcade' : 'office:ceo-desk', { id: h.a?.id || h.id }); } };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 cv.addEventListener('wheel', (e) => { e.preventDefault(); const before = toWorld(e.clientX, e.clientY); cam.tz = clamp(cam.tz * Math.exp(-e.deltaY * 0.0015), minZ(), 5); cam.z = cam.tz; const after = toWorld(e.clientX, e.clientY); cam.x += before.x - after.x; cam.y += before.y - after.y; }, { passive: false });
 function syncUI() { $('#bFollow').classList.toggle('on', follow); $('#bFollow').textContent = follow ? '🎥 Seguindo Eloá' : '🎥 Seguir Eloá'; document.querySelectorAll('#walls button').forEach((b) => b.classList.toggle('on', b.dataset.m === wallMode)); }

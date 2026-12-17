@@ -101,6 +101,29 @@ export function initUI() {
   addEventListener('office:mural', openMural); addEventListener('office:notebook', () => openFP('D')); addEventListener('office:ceo-desk', () => openFP('A'));
   addEventListener('office:employee', (ev) => { const id = ev.detail.id; if (id === 'eloa') return openFP('A'); if (S.proposals.some((p) => p.employee_id === id && ['pending', 'explained'].includes(p.status))) openFP('C', id); else openSheet(id); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+  addEventListener('office:pet', petDog); addEventListener('office:arcade', openArcade);
   let sig = ''; setInterval(() => { const s = S.emps.map((e) => e.id + e.mood + e.status).join(); if (s !== sig) { sig = s; drawTeam(); } }, 600);
   S.sync = () => { drawTeam(); drawBar(); drawLeaves(); }; S.sync();
+}
+
+// ---------- cachorro da copa ----------
+function petDog() {
+  let n = ''; try { n = localStorage.getItem('dog.name') || ''; } catch { /* ignore */ }
+  if (!n) { n = (window.prompt('Qual o nome do cachorro da copa?', 'Bolinha') || '').trim().slice(0, 16) || 'Bolinha'; try { localStorage.setItem('dog.name', n); } catch { /* ignore */ } }
+  let k = 0; try { k = (+localStorage.getItem('dog.pets') || 0) + 1; localStorage.setItem('dog.pets', k); } catch { /* ignore */ }
+  toast(`🐶 ${n} abanou o rabo! Carinhos: ${k}`);
+}
+// ---------- arcade do descanso (pegue as xícaras; recorde salvo no navegador) ----------
+export function openArcade() {
+  const box = openModal(`<h2>🕹️ Arcade do descanso</h2><p class="tip">Toque nas xícaras de café antes que caiam. 30 segundos.</p><canvas id="ac" width="320" height="240" style="width:100%;max-width:480px;border-radius:12px;background:#120a22;touch-action:none"></canvas><div class="r" style="margin-top:8px"><button class="btn pri" id="ast">Jogar</button></div>`);
+  const cv = box.querySelector('#ac'), g = cv.getContext('2d'); let best = 0; try { best = +localStorage.getItem('arcade.best') || 0; } catch { /* ignore */ }
+  let items = [], score = 0, left = 30, last = 0, spawn = 0, on = false;
+  const draw = () => { g.fillStyle = '#120a22'; g.fillRect(0, 0, 320, 240); for (const i of items) { g.fillStyle = '#ffd86b'; g.beginPath(); g.arc(i.x, i.y, 9, 0, 7); g.fill(); g.fillStyle = '#8a4a2a'; g.fillRect(i.x - 7, i.y + 2, 14, 6); } g.fillStyle = '#fff'; g.font = '12px system-ui'; g.fillText(`Pontos ${score} · Tempo ${Math.max(0, Math.ceil(left))}s · Recorde ${best}`, 8, 16); };
+  const end = () => { on = false; if (score > best) { best = score; try { localStorage.setItem('arcade.best', best); } catch { /* ignore */ } } draw(); g.fillStyle = '#fff'; g.font = 'bold 18px system-ui'; g.fillText(`Fim! ${score} pontos`, 100, 130); };
+  const loop = (now) => { if (!on) return; if (!box.isConnected) { on = false; return; } const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; left -= dt; spawn -= dt;
+    if (spawn <= 0) { spawn = 0.6; items.push({ x: 20 + Math.random() * 280, y: -10, v: 60 + Math.random() * 50 }); }
+    items.forEach((i) => (i.y += i.v * dt)); items = items.filter((i) => i.y < 250); draw(); if (left <= 0) return end(); requestAnimationFrame(loop); };
+  cv.onpointerdown = (e) => { if (!on) return; const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * (320 / r.width), y = (e.clientY - r.top) * (240 / r.height); const i = items.find((q) => Math.hypot(q.x - x, q.y - y) < 14); if (i) { items = items.filter((q) => q !== i); score++; } };
+  box.querySelector('#ast').onclick = () => { score = 0; left = 30; items = []; spawn = 0; on = true; last = performance.now(); requestAnimationFrame(loop); };
+  draw(); g.fillStyle = '#fff'; g.fillText('Aperte Jogar', 120, 130);
 }

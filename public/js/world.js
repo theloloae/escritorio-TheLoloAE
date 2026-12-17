@@ -397,6 +397,8 @@ export function buildItems(emps, L) {
   dec(cork(44, 26, 5), 800, 204); dec(clock(), 860, 204);
   add(table(32, 20, '#e8dcc4'), 842, 292); add(woodChair(), 824, 296); add(woodChair(), 860, 296); add(woodChair(), 842, 276); add(plant('md'), 740, 306);
   hits.push({ kind: 'mural', x: 800, y: 192, r: 20 });
+  items.push({ spr: S(26, 34, (c) => { R(c, 0, 0, 26, 34, '#2b1d4a'); R(c, 3, 4, 20, 14, '#0b2b4a'); R(c, 5, 6, 16, 10, '#38e0ff'); R(c, 6, 22, 14, 3, '#ffd86b'); R(c, 4, 30, 18, 4, '#1d1431'); }), x: 935, y: 352 });
+  hits.push({ kind: 'arcade', x: 935, y: 352, r: 16 });
   // Lounge
   add(shelf(30, 11), 746, 346); add(shelf(30, 12), 780, 346); add(sofa(56, '#8c8fa3'), 848, 352, { sy: 336 }); add(table(30, 16, '#a5683b'), 848, 382);
   add(beanbag('#ffd84a'), 776, 390, { sy: 376 }); add(beanbag('#4fd1c5'), 806, 408, { sy: 394 }); add(beanbag('#ff9a4a'), 914, 400, { sy: 386 }); add(arcade(), 942, 360); add(lamp(), 764, 372); add(plant('lg'), 944, 428);
