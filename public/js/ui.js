@@ -133,5 +133,10 @@ export function openPool() {
   const b = openModal(`<h2>🏊 Área externa</h2><p class="tip">Piscina, espreguiçadeiras e jogos. Escolha uma atividade. (Por enquanto a equipe ainda não vai até aqui sozinha.)</p><div class="lst">
     <button class="btn" data-a="nadar">🏊 Nadar um pouco</button><button class="btn" data-a="bocha">🎳 Jogar bocha no gramado</button><button class="btn" data-a="sol">😎 Tomar sol no espreguiçadeira</button><button class="btn" data-a="churras">🍢 Churrasquinho de fim de expediente</button></div>`);
   const msgs = { nadar: 'Você deu 20 braçadas. Refrescante! 💦', bocha: 'Bocha: você fez 2 pontos. A equipe quer revanche!', sol: 'Um momento de sol no deck. Sua reserva de energia agradece ☀️', churras: 'Churrasquinho marcado para as 18:00 (só na hora extra). 🍢' };
-  b.querySelectorAll('[data-a]').forEach((x) => (x.onclick = () => { toast(msgs[x.dataset.a]); closeModal(); }));
+  b.querySelectorAll('[data-a]').forEach((x) => (x.onclick = () => {
+    const sim = window.Office?.sim, pool = S.emps.filter((e) => e.status && !['offline', 'left', 'meeting', 'lunch'].includes(e.status));
+    const e = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+    const extra = e ? ` ${e.name.split(' ')[0]} topou entrar com você.` : '';
+    if (e && sim) sim.say(e.id, { nadar: '🏊 Bora!', bocha: '🎳 Minha vez!', sol: '😎 Sol bom!', churras: '🍢 Cadê o carvão?' }[x.dataset.a] || '🙂');
+    toast(msgs[x.dataset.a] + extra); closeModal(); }));
 }
