@@ -96,7 +96,7 @@ function frame(nowMs) {
   ctx.drawImage(staticHi, WORLD.x, WORLD.y, WORLD.w, WORLD.h);
   list.length = 0;
   for (const sg of WALLS) { const h = wallH(sg, wallMode); list.push({ y: sg.horiz ? sg.y1 : Math.max(sg.y1, sg.y2), fn: (c) => drawWall(c, sg, h) }); }
-  for (const it of scene.items) list.push({ y: it.sy ?? it.y, fn: (c) => { c.shadowColor = 'rgba(25,10,45,.3)'; c.shadowBlur = 3 * dpr; c.shadowOffsetY = 1.5 * dpr; blit(c, it.spr, it.x, it.y); c.shadowColor = 'transparent'; if (it.elevator !== undefined) drawElev(c, it.x, it.y, sim.elev[it.elevator].open); } });
+  for (const it of scene.items) list.push({ y: it.sy ?? it.y, fn: (c) => { blit(c, it.spr, it.x, it.y); if (it.elevator !== undefined) drawElev(c, it.x, it.y, sim.elev[it.elevator].open); } });
   if (wallMode !== 'down') for (const d of scene.wall) list.push({ y: d.y + 0.6, fn: (c) => { if (d.neon) { c.fillStyle = '#2a1650'; c.fillRect(d.x - 38, d.y - 20, 76, 14); c.fillStyle = '#d9a6ff'; c.font = 'bold 8px monospace'; c.textAlign = 'center'; c.fillText(d.neon, d.x, d.y - 10); c.textAlign = 'left'; c.strokeStyle = '#b45cff'; c.strokeRect(d.x - 38.5, d.y - 20.5, 77, 14); } else { blit(c, d.spr, d.x, d.y - 3); if (d.tv) tvText(c, d, t); } } });
   sim.collect(list, t); list.sort((a, b) => a.y - b.y); for (const it of list) it.fn(ctx);
   sunRays(ctx, t); if (wallMode !== 'down') windowRain(ctx, t, wallH({ k: 'window', back: true }, wallMode));

@@ -113,8 +113,11 @@ export function drawChar(c, x, y, L, p) {
 
 // Versão suavizada: desenha o boneco em 1x num canvas pequeno, dobra com EPX e aplica no mundo
 const hiBuf = document.createElement('canvas'); hiBuf.width = 48; hiBuf.height = 60; const hiCtx = hiBuf.getContext('2d', { willReadFrequently: true });
+const hiCache = new Map();
 export function drawCharHi(c, x, y, L, p) {
-  hiCtx.clearRect(0, 0, 48, 60); drawChar(hiCtx, 24, 50, L, { ...p, alpha: undefined });
-  const big = epx(hiBuf, 1); if (p.alpha !== undefined && p.alpha !== 1) c.globalAlpha = p.alpha;
+  const key = [L.hair, L.outfit, L.skin, L.style, L.acc, L.pants, p.anim, p.sit, p.face, p.expr, Math.floor((p.t || 0) * 10)].join('|');
+  let big = hiCache.get(key);
+  if (!big) { if (hiCache.size > 800) hiCache.clear(); hiCtx.clearRect(0, 0, 48, 60); drawChar(hiCtx, 24, 50, L, { ...p, t: Math.floor((p.t || 0) * 10) / 10, alpha: undefined }); big = epx(hiBuf, 1); hiCache.set(key, big); }
+  if (p.alpha !== undefined && p.alpha !== 1) c.globalAlpha = p.alpha;
   c.drawImage(big, Math.round(x) - 24, Math.round(y) - 50, 48, 60); c.globalAlpha = 1;
 }
