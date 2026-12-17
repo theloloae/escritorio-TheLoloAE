@@ -391,7 +391,7 @@ export function buildItems(emps, L) {
   for (const [i, x] of [[0, 262], [1, 676]]) { add(plant('lg'), x, 372); void i; }
   add(plant('md'), 252, 226); add(plant('md'), 690, 226); add(printer(), 262, 232 + 12); add(cooler(), 676, 242);
   add(plant('sm'), 360, 288); add(plant('sm'), 570, 288);
-  dec(clock(), 650, 204); for (const [x, k] of [[272, 'sites'], [412, 'wa'], [552, 'team']]) wall.push({ spr: wallTV(130, 42), x, y: 204, tv: k });
+  dec(clock(), 650, 204); for (const [x, k] of [[272, 'sites'], [412, 'wa'], [552, 'team']]) wall.push({ spr: wallTV(100, 34), x, y: 204, tv: k });
   // Copa
   add(counter(122), 810, 228); add(coffeeM(), 770, 217); add(micro(), 818, 214); add(sink(), 856, 228); add(fridge(), 916, 232); add(shelf(26, 9), 944, 232);
   dec(cork(44, 26, 5), 800, 204); dec(clock(), 860, 204);

@@ -65,7 +65,7 @@ function tvText(c, d, t) {
   const g = c.createLinearGradient(0, y0, 0, y0 + ih); g.addColorStop(0, '#1a2f57'); g.addColorStop(1, '#0a1226'); c.fillStyle = g; c.fillRect(x0, y0, iw, ih);
   const txt = (s2, x, y, col, size, wt = 800, al = 'left') => { c.font = `${wt} ${size}px ${F}`; c.fillStyle = col; c.textAlign = al; c.textBaseline = 'alphabetic'; c.fillText(s2, x, y); };
   const dot = 0.5 + 0.5 * Math.sin(t * 3); c.fillStyle = `rgba(95,214,138,${0.35 + 0.65 * dot})`; c.beginPath(); c.arc(x0 + iw - 5, y0 + 5, 1.8, 0, 7); c.fill();
-  const cols = (items, top) => { const cw = iw / items.length; items.forEach(([lab, val, col], i) => { const cx = x0 + cw * i + cw / 2; txt(String(val), cx, top + 15, col, 15, 800, 'center'); txt(lab, cx, top + 22, '#a9bde0', 5.4, 700, 'center'); }); };
+  const cols = (items, top) => { const cw = iw / items.length; items.forEach(([lab, val, col], i) => { const cx = x0 + cw * i + cw / 2; txt(String(val), cx, top + 14, col, 12.5, 800, 'center'); txt(lab, cx, top + 21, '#a9bde0', 4.4, 700, 'center'); }); };
   const title = (s2, col) => txt(s2, x0 + 4, y0 + 8, col, 6.4, 800);
   if (d.tv === 'sites') { title('SITES · MULAREKS', '#35e0ff'); cols([['ENTREGUES', tk.done ?? 0, '#8fe3a0'], ['EM CRIAÇÃO', (tk.doing ?? 0) + (tk.in_review ?? 0), '#ffe14a'], ['NA FILA', tk.todo ?? 0, '#ff9fb1']], y0 + 9); }
   else if (d.tv === 'wa') { title('CLIENTES', '#7dffa8'); txt(wa?.configured ? '● WHATSAPP ON' : '○ WHATSAPP OFF', x0 + iw - 5, y0 + 8, wa?.configured ? '#5fd68a' : '#ffb35a', 5.2, 800, 'right'); cols([['LEADS NOVOS', crm.leads ?? 0, '#7dffa8'], ['ORÇAMENTOS', crm.quotes ?? 0, '#ffe14a'], ['APROVADOS', crm.won ?? 0, '#d9a6ff']], y0 + 9); }

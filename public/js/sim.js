@@ -5,6 +5,7 @@ import { hash, E, R, blit } from './draw.js';
 const SPEED = 54, CAR_SPEED = 80;
 const EXPR = { focused: 'focused', happy: 'happy', tired: 'tired', frustrated: 'frustrated', attentive: 'attentive' };
 const PRESENT = (s) => s && s !== 'offline' && s !== 'left';
+const outHours = () => { const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date()); const m = +p[0].value * 60 + +p[2].value; return m < 470 || m >= 1080; };
 export class Sim {
   constructor() { this.actors = new Map(); this.cars = new Map(); this.taken = new Set(); this.L = null; this.emps = []; this.ceoOnline = false; this.ideas = new Set();
     this.elev = [{ open: 0, until: 0 }, { open: 0, until: 0 }]; this.pet = { x: 850, y: 400, tx: 850, ty: 400, state: 'sleep', next: 0 }; this.now = 0; this.spSleep = false; }
@@ -59,6 +60,7 @@ export class Sim {
     const a = this.actors.get(e.id); if (!a) return; a.emp = e; const car0 = this.cars.get(e.id), want = PRESENT(e.status);
     a.want = this.desire(a);
     if (want && !a.present && car0.state === 'gone') {
+      if (outHours()) return; // fora do expediente ninguém chega de carro
       if (snap) { car0.state = 'parked'; car0.x = a.slot.x; car0.y = a.slot.y; this.place(a); }
       else { this.driveIn(a); }
     } else if (want && !a.present && car0.state === 'out') { a.pendingArrive = true; }

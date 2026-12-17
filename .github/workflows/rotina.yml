@@ -3,9 +3,9 @@ name: Rotina do escritório
 # Configure em Settings → Secrets and variables → Actions: APP_URL (ex.: https://seu-app.vercel.app) e CRON_SECRET.
 on:
   schedule:
-    - cron: '30 11 * * *'     # 08:30 BRT  reset do dia
-    - cron: '5 12 * * *'      # 09:05 BRT  daily
-    - cron: '*/10 12-23 * * *' # a cada 10 min no expediente/hora extra
+    - cron: '0 3 * * *'       # 00:00 BRT  cota do dia criada (já existe de madrugada)
+    - cron: '5 11 * * *'      # 08:05 BRT  daily
+    - cron: '*/10 11-23 * * *' # 08:00–20:50 BRT: expediente e hora extra
     - cron: '0 0 * * *'
   workflow_dispatch:
 jobs:
@@ -16,5 +16,5 @@ jobs:
         env: { APP_URL: '${{ secrets.APP_URL }}', CRON_SECRET: '${{ secrets.CRON_SECRET }}', SCHED: '${{ github.event.schedule }}' }
         run: |
           [ -z "$APP_URL" ] && { echo "APP_URL não configurado"; exit 0; }
-          case "$SCHED" in "30 11 * * *") J=reset;; "5 12 * * *") J=standup;; *) J=tick;; esac
+          case "$SCHED" in "0 3 * * *") J=reset;; "5 11 * * *") J=standup;; *) J=tick;; esac
           curl -fsS -m 120 -H "Authorization: Bearer $CRON_SECRET" "$APP_URL/api/cron?job=$J"

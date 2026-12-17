@@ -14,7 +14,7 @@ $('#modal').addEventListener('pointerdown', (e) => { if (e.target.id === 'modal'
 // ---------- barra de tokens ----------
 const BUDGET_END = 1070, RESET = 510;   // 17:50 e 08:30 (America/Sao_Paulo)
 function drawBar() {
-  const rows = Object.values(S.quota); if (!rows.length) return;
+  const rows = Object.values(S.quota), budget = S.settings?.daily_budget || 180000; if (!rows.length) { $('#tok').textContent = `⚡ ${fmt(budget)} / ${fmt(budget)} tokens`; $('#barf').style.width = '100%'; $('#ceoRes').textContent = 'Cota de hoje sendo criada (00:00)'; return; }
   const total = rows.reduce((a, r) => a + r.allocated + r.extra_grant, 0) || S.budget, rem = rows.reduce((a, r) => a + Math.max(0, left(r)), 0);
   const ceo = ['ceo_meeting', 'ceo_direct'].reduce((a, k) => a + Math.max(0, left(S.quota[k])), 0), pct = Math.max(0, Math.min(1, rem / total));
   const f = $('#barf'); f.style.width = pct * 100 + '%'; f.style.background = `hsl(${Math.round(pct * 120)} 70% 50%)`;
