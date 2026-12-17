@@ -73,7 +73,7 @@ function frame(nowMs) {
   const ea = sim.actors.get('eloa'); if (follow && ea?.present) { cam.tx = ea.x; cam.ty = ea.y - 10; cam.x += (cam.tx - cam.x) * Math.min(1, dt * 3); cam.y += (cam.ty - cam.y) * Math.min(1, dt * 3); }
   cam.z += (cam.tz - cam.z) * Math.min(1, dt * 8); clampCam();
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); drawSky(ctx, W, H);
-  ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(cam.z, cam.z); ctx.translate(-cam.x, -cam.y); ctx.imageSmoothingEnabled = false;
+  ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(cam.z, cam.z); ctx.translate(-cam.x, -cam.y); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
   ctx.drawImage(staticCv, WORLD.x, WORLD.y);
   list.length = 0;
   for (const sg of WALLS) { const h = wallH(sg, wallMode); list.push({ y: sg.horiz ? sg.y1 : Math.max(sg.y1, sg.y2), fn: (c) => drawWall(c, sg, h) }); }
