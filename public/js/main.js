@@ -18,7 +18,8 @@ const cam = { x: 500, y: 330, z: 1, tz: 1, tx: 500, ty: 330 };
 const lights = {};
 sim.ceoOnline = true;
 
-function resize() { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; for (const c of [cv, ov]) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); } if (!resize.done) { cam.z = cam.tz = clamp(Math.min(W / 1010, H / 640), Math.min(W / WORLD.w, H / WORLD.h), 3); cam.x = 500; cam.y = 300; if (q.get('zoom')) cam.z = cam.tz = +q.get('zoom'); resize.done = 1; } }
+let lite = q.has('lite'), ema = 0.016, nf = 0;
+function resize() { dpr = Math.min(lite ? 0.75 : 2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; for (const c of [cv, ov]) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); } if (!resize.done) { cam.z = cam.tz = clamp(Math.min(W / 1010, H / 640), Math.min(W / WORLD.w, H / WORLD.h), 3); cam.x = 500; cam.y = 300; if (q.get('zoom')) cam.z = cam.tz = +q.get('zoom'); resize.done = 1; } }
 addEventListener('resize', resize); resize();
 const clampCam = () => { const hw = W / 2 / cam.z, hh = H / 2 / cam.z; cam.x = hw * 2 >= WORLD.w ? WORLD.x + WORLD.w / 2 : clamp(cam.x, WORLD.x + hw, WORLD.x + WORLD.w - hw); cam.y = hh * 2 >= WORLD.h ? WORLD.y + WORLD.h / 2 : clamp(cam.y, WORLD.y + hh, WORLD.y + WORLD.h - hh); };
 const toWorld = (sx, sy) => ({ x: (sx - W / 2) / cam.z + cam.x, y: (sy - H / 2) / cam.z + cam.y });
@@ -85,15 +86,15 @@ function updateLights(dt) {
 // ---------- desenho ----------
 let last = performance.now();
 function frame(nowMs) {
-  const dt = Math.min(0.05, (nowMs - last) / 1000); last = nowMs; const t = nowMs / 1000;
+  const dt = Math.min(0.05, (nowMs - last) / 1000); last = nowMs; ema = ema * 0.95 + dt * 0.05; if (!lite && ++nf > 90 && ema > 0.03) { lite = true; resize(); } const t = nowMs / 1000;
   if (!sim.L) return requestAnimationFrame(frame);
   sim.update(dt, t, spMin() >= 1080);
   const spots = updateLights(dt);
   const ea = sim.actors.get('eloa'); if (follow && ea?.present) { cam.tx = ea.x; cam.ty = ea.y - 10; cam.x += (cam.tx - cam.x) * Math.min(1, dt * 3); cam.y += (cam.ty - cam.y) * Math.min(1, dt * 3); }
   cam.z += (cam.tz - cam.z) * Math.min(1, dt * 8); clampCam();
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); drawSky(ctx, W, H);
-  ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(cam.z, cam.z); ctx.translate(-cam.x, -cam.y); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(staticHi, WORLD.x, WORLD.y, WORLD.w, WORLD.h);
+  ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(cam.z, cam.z); ctx.translate(-cam.x, -cam.y); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "low";
+  ctx.drawImage(lite ? staticCv : staticHi, WORLD.x, WORLD.y, WORLD.w, WORLD.h);
   list.length = 0;
   for (const sg of WALLS) { const h = wallH(sg, wallMode); list.push({ y: sg.horiz ? sg.y1 : Math.max(sg.y1, sg.y2), fn: (c) => drawWall(c, sg, h) }); }
   for (const it of scene.items) list.push({ y: it.sy ?? it.y, fn: (c) => { blit(c, it.spr, it.x, it.y); if (it.elevator !== undefined) drawElev(c, it.x, it.y, sim.elev[it.elevator].open); } });
