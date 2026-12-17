@@ -1,7 +1,7 @@
 import { R, E, shade, hash } from './draw.js';
 // Personagens chubby/chibi desenhados por código. Origem = centro dos pés.
 const D = {
-  eloa:   { skin: '#eab98f', hair: '#2a1a1e', style: 'long',    outfit: '#7b3fc4', pants: '#3b2a5a', acc: 'scarf', c1: '#d9b13b', c2: '#9b1d2b' },
+  eloa:   { skin: '#f3c9a5', hair: '#f2cf6a', style: 'long',    outfit: '#7b3fc4', pants: '#3b2a5a', acc: 'scarf', c1: '#d9b13b', c2: '#9b1d2b' },
   helena: { skin: '#f3c9a5', hair: '#a8421f', style: 'bun',     outfit: '#2b2d3a', pants: '#2b2d3a', acc: 'glasses' },
   viktor: { skin: '#e0ad84', hair: '#4a4a52', style: 'short',   outfit: '#7b8794', pants: '#3a3f4a', acc: 'glasses', brows: true },
   icaro:  { skin: '#9a6a46', hair: '#15151a', style: 'curly',   outfit: '#f1f1ee', pants: '#2f4f4f', acc: 'tie', c1: '#2e7d5b' },
@@ -61,20 +61,20 @@ export function drawChar(c, x, y, L, p) {
   else { arm(-7, 1); arm(5, 1); }
   if (L.acc === 'mug' || (L.mug && a === 'idle')) R(c, 7, by - 5, 3, 3, '#fff');
   // cabeça
-  E(c, 0, hy, 6.5, 6, L.skin); E(c, 0, hy + 3, 5.5, 3, shade(L.skin, -0.06));
+  E(c, 0, hy, 6.9, 6.3, L.skin); E(c, 0, hy + 3, 5.8, 3, shade(L.skin, -0.05));
   if (face === 'n') {   // de costas
     E(c, 0, hy, 6.7, 6.2, L.hair);
   } else {
     const sx = face === 'e' ? 2 : face === 'w' ? -2 : 0;
     const eyeY = hy + 1, my = hy + 4;
-    R(c, -5 + sx, eyeY + 2, 2, 1, 'rgba(255,120,120,.55)'); R(c, 3 + sx, eyeY + 2, 2, 1, 'rgba(255,120,120,.55)');   // bochechas
+    R(c, -6 + sx, eyeY + 2, 3, 2, 'rgba(255,105,135,.5)'); R(c, 3 + sx, eyeY + 2, 3, 2, 'rgba(255,105,135,.5)');   // bochechas
     const blink = Math.sin(t * 1.3) > 0.985;
     const eye = (px) => {
       if (blink && ex !== 'happy') return R(c, px, eyeY + 1, 2, 1, '#2a2a2a');
       if (ex === 'happy') { R(c, px, eyeY, 1, 1, '#2a2a2a'); R(c, px + 1, eyeY - 1, 1, 1, '#2a2a2a'); R(c, px + 2, eyeY, 1, 1, '#2a2a2a'); }
       else if (ex === 'tired') { R(c, px, eyeY + 1, 3, 1, '#2a2a2a'); R(c, px, eyeY + 2, 3, 1, 'rgba(90,60,120,.35)'); }
       else if (ex === 'attentive') { R(c, px, eyeY - 1, 2, 3, '#fff'); R(c, px + (face === 'e' ? 1 : 0), eyeY, 1, 2, '#1b1b1b'); }
-      else R(c, px, eyeY, 2, 2, '#2a2a2a');
+      else { R(c, px, eyeY, 2, 3, '#2a2a2a'); R(c, px + 1, eyeY, 1, 1, '#fff'); }
     };
     eye(-4 + sx); eye(2 + sx);
     if (ex === 'frustrated') { R(c, -5 + sx, eyeY - 2, 3, 1, '#2a2a2a'); R(c, 2 + sx, eyeY - 2, 3, 1, '#2a2a2a'); R(c, -3 + sx, eyeY - 1, 1, 1, '#2a2a2a'); R(c, 2 + sx, eyeY - 1, 1, 1, '#2a2a2a');
