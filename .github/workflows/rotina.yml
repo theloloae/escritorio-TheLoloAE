@@ -2,7 +2,6 @@ name: Rotina do escritório
 # Substitui os crons da Vercel (o plano gratuito só permite 1 execução por dia).
 # Configure em Settings → Secrets and variables → Actions: APP_URL (ex.: https://seu-app.vercel.app) e CRON_SECRET.
 on:
-  workflow_dispatch:
   schedule:
     - cron: '0 3 * * *'       # 00:00 BRT  cota do dia criada (já existe de madrugada)
     - cron: '5 11 * * *'      # 08:05 BRT  daily
