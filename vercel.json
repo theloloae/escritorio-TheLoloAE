@@ -4,24 +4,6 @@
       "maxDuration": 60
     }
   },
-  "crons": [
-    {
-      "path": "/api/cron/reset",
-      "schedule": "30 11 * * *"
-    },
-    {
-      "path": "/api/cron/standup",
-      "schedule": "5 12 * * *"
-    },
-    {
-      "path": "/api/cron/tick",
-      "schedule": "*/10 11-23 * * *"
-    },
-    {
-      "path": "/api/cron/tick",
-      "schedule": "0 0 * * *"
-    }
-  ],
   "headers": [
     {
       "source": "/sw.js",

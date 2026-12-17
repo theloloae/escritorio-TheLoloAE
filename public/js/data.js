@@ -1,5 +1,5 @@
 // Camada de dados: Supabase Realtime (produção) ou modo demonstração (sem credenciais / ?demo=1)
-import { S, emit } from './store.js';
+import { S, emit, api } from './store.js';
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
 const BR = () => { const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date()); return +p[0].value * 60 + +p[2].value; };
 function demoQuota() {
@@ -67,6 +67,7 @@ export async function startLive(cfg, cb, ui) {
   // presença da Eloá (Supabase Presence + batimento para o backend)
   const pres = sb.channel('office-presence', { config: { presence: { key: 'ceo' } } }); pres.subscribe(async (s) => { if (s === 'SUBSCRIBED') await pres.track({ role: 'ceo', at: Date.now() }); });
   const beat = async (online) => { const { data: { session: s } } = await sb.auth.getSession(); if (!s) return; fetch('/api/presence', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json', authorization: `Bearer ${s.access_token}` }, body: JSON.stringify({ online }) }).catch(() => {}); };
+  const rot = () => { if (!document.hidden) api('cron', { query: { job: 'tick' } }).catch(() => {}); }; setTimeout(rot, 4000); setInterval(rot, 300000);   // plano gratuito: o site aberto também "bate o ponto" da equipe
   const sync = () => { const on = !document.hidden; cb.onCeo(on); beat(on); };
   sync(); setInterval(() => { if (!document.hidden) beat(true); }, 30000); document.addEventListener('visibilitychange', sync); addEventListener('pagehide', () => beat(false));
 }

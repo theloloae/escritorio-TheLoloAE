@@ -44,7 +44,7 @@ const cb = {
   const finish = () => { gate.style.display = 'none'; S.sync?.(); };
   initWeather();
   if (q.has('demo')) { startDemo(cb); return finish(); }
-  let cfg = null; try { cfg = await (await fetch('/api/public-config')).json(); } catch { /* sem backend */ }
+  let cfg = null; try { cfg = await (await fetch('/api/health?config=1')).json(); } catch { /* sem backend */ }
   if (!cfg?.supabaseUrl || !cfg?.anonKey) { msg.textContent = 'Sem Supabase configurado — modo demonstração.'; startDemo(cb); setTimeout(finish, 900); return; }
   const ui = {
     login: () => new Promise((res) => { msg.textContent = 'Entre com a conta da Eloá'; for (const x of [em, pw, go]) x.hidden = false; form.onsubmit = (e) => { e.preventDefault(); res({ email: em.value, password: pw.value }); }; }),

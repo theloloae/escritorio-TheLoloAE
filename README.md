@@ -24,7 +24,7 @@ Antes do primeiro deploy: rode a migração no Supabase e preencha as variáveis
 | `GET/POST /api/decisions` | Cota zerada (aceitar/negar/pedir emprestado) e ideias (explicar/autorizar/adiar/recusar) |
 | `GET/PATCH/DELETE /api/topics` | Assuntos pendentes (marcar pauta / excluir) |
 | `GET/POST/PATCH/DELETE /api/hr` | Contratar, editar, demitir, liberar verba extra |
-| `GET/PUT /api/settings`, `POST /api/github`, `POST /api/push-subscribe` | Configuração, GitHub, Web Push |
+| `GET/PUT /api/settings`, `POST /api/github`, `POST /api/presence (Web Push)` | Configuração, GitHub, Web Push |
 
 ## Etapa 2 — o escritório (front-end em `public/`)
 Canvas 2D em pixel art, sem build e sem dependências (Supabase é carregado por ESM só ao logar). Abra `/?demo=1` para ver sem backend.
@@ -51,3 +51,7 @@ Canvas 2D em pixel art, sem build e sem dependências (Supabase é carregado por
 - **Modos em 1ª pessoa**: A) clique no PC da Eloá (GitHub, WhatsApp, Reunião, Monitoramento, RH); B) reunião (Convocar → equipe e Eloá caminham até a sala → quadro, mão levantada, fala só da Helena e dos especialistas, Encerrar vira tarefas); C) clique no 💡; D) clique na caderneta; E) botão 📱.
 - **PWA**: `manifest.json`, `sw.js`, push (VAPID). Gere as chaves com `npx web-push generate-vapid-keys` e preencha `VAPID_*` + `VAPID_SUBJECT` na Vercel; depois use 🔊 → "Ativar notificações".
 - Demonstração sem backend: `/?demo=1`.
+
+## Plano gratuito (Hobby) da Vercel
+
+- Só **11 funções** (limite 12) e **sem crons sub-diários**: a rotina roda por `api/cron?job=tick|standup|reset`, disparada pelo GitHub Actions (`.github/workflows/rotina.yml`, secrets `APP_URL` e `CRON_SECRET`) e também a cada 5 min pelo próprio site aberto.

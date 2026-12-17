@@ -49,7 +49,7 @@ async function tWA(p) {
   <div class="tip">No painel da Meta (WhatsApp → Configuração), use como <b>URL do webhook</b>:<br><code>${esc(url)}</code><br>e como <b>Verify token</b> o mesmo valor da variável <code>WHATSAPP_VERIFY_TOKEN</code>. Assine o campo <code>messages</code>.</div></div>
   <h3>Seu número (com DDI)</h3><div class="g"><div class="r"><input id="num" type="text" inputmode="numeric" placeholder="5511999998888" value="${esc(w.number_tail ? '' : '')}"><button class="btn pri" id="sn">Salvar número</button><button class="btn" id="tw">Enviar mensagem de teste</button></div><div class="tip">${w.number_tail ? 'Número atual termina em ' + esc(w.number_tail) + '.' : 'Nenhum número salvo ainda.'} Mensagens livres só chegam dentro de 24 h depois da sua última mensagem para o número da empresa — mande um "oi" antes de testar.</div></div>`;
   act($('#sn', p), async () => { await api('settings', { method: 'PUT', body: { ceo_whatsapp: $('#num', p).value } }); toast('Número salvo'); });
-  act($('#tw', p), async () => { await api('whatsapp-test', { method: 'POST' }); toast('Teste enviado — confira o WhatsApp'); });
+  act($('#tw', p), async () => { await api('settings', { method: 'POST', body: { action: 'whatsapp_test' } }); toast('Teste enviado — confira o WhatsApp'); });
 }
 async function tMT(p) {
   const topics = await api('topics').catch(() => []); S.topics = topics;
