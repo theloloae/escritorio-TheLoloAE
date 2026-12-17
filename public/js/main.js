@@ -11,6 +11,14 @@ import { initPWA } from './pwa.js';
 
 const $ = (s) => document.querySelector(s), cv = $('#cv'), ctx = cv.getContext('2d'), tip = $('#tip'), q = new URLSearchParams(location.search);
 const ov = document.createElement('canvas'), sim = new Sim(), staticCv = renderStatic(), staticHi = epx(staticCv, 1);
+// Mensagens de funcionários só aparecem quando eles chegam à sua mesa
+const pend = {};
+sim.onArrive = (id) => {
+  const n = pend[id]; if (!n) return; delete pend[id];
+  S.unread[id] = (S.unread[id] || 0) + n; sEmit('unread'); sEmit('chime');
+  const who = sim.emps.find((e) => e.id === id)?.name || 'Funcionário';
+  if (document.hidden && 'Notification' in window && Notification.permission === 'granted') { try { new Notification('Mulareks', { body: who + ' chegou à sua mesa com uma mensagem' }); } catch {} }
+};
 let W = 0, H = 0, dpr = 1, scene = { items: [], wall: [], hits: [] }, list = [], proposals = new Set(), hover = null;
 let wallMode = ['raised', 'cut', 'down'].includes(q.get('walls')) ? q.get('walls') : 'cut', follow = q.get('follow') === '1';
 const minZ = () => Math.min(W / WORLD.w, H / WORLD.h);
@@ -37,7 +45,7 @@ const cb = {
     const m = /Brainstorm (\w+)\+(\w+)/.exec(ev.text || ''); if (m) { const ids = sim.emps.filter((e) => [m[1], m[2]].includes(e.name.split(' ')[0])).map((e) => e.id); sim.talkTogether(ids); return; }
     if (ev.kind === 'directive' && ev.employee_id) sim.say(ev.employee_id, '📥 Nova ordem!'); else if (ev.employee_id) sim.say(ev.employee_id, '💬 ' + (ev.text || '').slice(0, 26));
   },
-  onMessage(m) { if (m.sender === 'ceo') sim.phone(m.thread); else { S.unread[m.thread] = (S.unread[m.thread] || 0) + 1; sEmit('unread'); sEmit('chime'); } },
+  onMessage(m) { if (m.sender === 'ceo') return sim.phone(m.thread); pend[m.thread] = (pend[m.thread] || 0) + 1; sim.summon(m.thread); },
   onLog(l) { if (l.kind === 'security' && l.employee_id) sim.say(l.employee_id, '🛡️ Auditoria de segurança'); },
   onProposal(rows) { proposals = new Set(rows.filter((r) => r.status === 'pending').map((r) => r.employee_id)); sim.ideas = proposals; },
 };

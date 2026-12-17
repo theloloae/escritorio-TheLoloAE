@@ -4,7 +4,7 @@ import { hash, E, R, blit } from './draw.js';
 
 const SPEED = 54, CAR_SPEED = 80;
 const EXPR = { focused: 'focused', happy: 'happy', tired: 'tired', frustrated: 'frustrated', attentive: 'attentive' };
-const PRESENT = (s) => s && s !== 'offline' && s !== 'left';
+const PRESENT = (s) => s && s !== 'offline' && s !== 'left' && s !== 'lunch';
 const outHours = () => { const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date()); const m = +p[0].value * 60 + +p[2].value; return m < 470 || m >= 1080; };
 export class Sim {
   constructor() { this.actors = new Map(); this.cars = new Map(); this.taken = new Set(); this.L = null; this.emps = []; this.ceoOnline = false; this.ideas = new Set();
@@ -32,6 +32,7 @@ export class Sim {
     a.claim = key(hash(a.id) % list.length); return list[hash(a.id) % list.length];
   }
   desire(a) {
+    if (a.summon) { a.claim = null; return { spot: this.L.visit, anim: 'talk' }; }
     const s = a.emp.status, seat = this.L.seats[a.id]; const keep = (k) => { if (!a.claim?.startsWith(k)) a.claim = null; };
     switch (s) {
       case 'coffee': keep('coffee'); return { spot: this.claimSpot('coffee', a), anim: 'coffee' };
@@ -80,6 +81,7 @@ export class Sim {
     const map = { arriving: a.emp.traits?.late_minutes ? 'Cheguei! (atrasadinha 😅)' : 'Bom dia! ☀️', coffee: '☕', lounge: '📖', lounge_studying: '📖 Estudando…', waiting_leftovers: '⏳ Aguardando as sobras das 18:00', requesting_leave: 'Posso ir embora? 🙏', left: 'Tchau! 👋', meeting: '🙋 Posso falar?', working: prev === 'coffee' || prev === 'lounge' ? 'De volta! 💪' : null };
     void first; if (map[s]) this.say(a.id, map[s], 3200);
   }
+  summon(id) { const a = this.actors.get(id); if (!a || a.emp.status === 'left') return; a.summon = true; a.want = this.desire(a); if (a.present) this.route(a); else a.spawnAt = this.now + 0.5; }
   phone(id, ms = 7000) { const a = this.actors.get(id); if (a) a.phoneUntil = this.now + ms / 1000; }
   talkTogether(ids, ms = 25000) { for (const id of ids) { const a = this.actors.get(id); if (a?.present) a.ov = { anim: 'talk', until: this.now + ms / 1000 }; } }
   // ---- atualização ----
@@ -92,8 +94,9 @@ export class Sim {
     }
     for (const a of this.actors.values()) {
       a.t += dt; if (a.bubble && now > a.bubble.until) a.bubble = null; if (a.ov && now > a.ov.until) a.ov = null;
-      if (!a.present) { if (a.spawnAt && now >= a.spawnAt && PRESENT(a.emp.status)) { a.spawnAt = 0; this.spawn(a); } continue; }
+      if (!a.present) { if (a.spawnAt && now >= a.spawnAt && (PRESENT(a.emp.status) || a.summon)) { a.spawnAt = 0; this.spawn(a); } continue; }
       a.alpha = Math.min(1, a.alpha + dt * 2.5);
+      if (a.summon && a.spot === this.L.visit && !a.path.length && Math.hypot(a.x - this.L.visit.x, a.y - this.L.visit.y) < 14) { a.summon = false; this.onArrive?.(a.id); }
       if (a.path.length) {
         const p = a.path[0], dx = p.x - a.x, dy = p.y - a.y, d = Math.hypot(dx, dy), st = SPEED * dt; a.anim = 'walk'; a.sit = false;
         if (Math.abs(dx) > Math.abs(dy) + 0.5) a.face = dx > 0 ? 'e' : 'w'; else if (d > 0.1) a.face = dy < 0 ? 'n' : 's';
