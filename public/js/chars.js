@@ -1,4 +1,5 @@
 import { R, E, shade, hash } from './draw.js';
+import { epx } from './smooth.js';
 // Personagens chubby/chibi desenhados por código. Origem = centro dos pés.
 const D = {
   eloa:   { skin: '#f3c9a5', hair: '#f2cf6a', style: 'long',    outfit: '#7b3fc4', pants: '#3b2a5a', acc: 'scarf', c1: '#d9b13b', c2: '#9b1d2b' },
@@ -108,4 +109,12 @@ export function drawChar(c, x, y, L, p) {
   } else if (L.acc === 'headphones') { R(c, -8, hy - 2, 2, 5, '#ff4fa3'); R(c, 6, hy - 2, 2, 5, '#ff4fa3'); }
   if (a === 'sleep') { c.fillStyle = '#fff'; c.font = '6px monospace'; c.fillText('z', 6, hy - 8 - ((t * 4) % 4)); }
   c.restore();
+}
+
+// Versão suavizada: desenha o boneco em 1x num canvas pequeno, dobra com EPX e aplica no mundo
+const hiBuf = document.createElement('canvas'); hiBuf.width = 48; hiBuf.height = 60; const hiCtx = hiBuf.getContext('2d', { willReadFrequently: true });
+export function drawCharHi(c, x, y, L, p) {
+  hiCtx.clearRect(0, 0, 48, 60); drawChar(hiCtx, 24, 50, L, { ...p, alpha: undefined });
+  const big = epx(hiBuf, 1); if (p.alpha !== undefined && p.alpha !== 1) c.globalAlpha = p.alpha;
+  c.drawImage(big, Math.round(x) - 24, Math.round(y) - 50, 48, 60); c.globalAlpha = 1;
 }

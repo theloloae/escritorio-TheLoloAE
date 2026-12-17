@@ -1,4 +1,5 @@
 import { blit, clamp } from './draw.js';
+import { epx } from './smooth.js';
 import { WORLD, ROOMS, WALLS, wallH, drawWall, renderStatic, buildItems, drawElev } from './world.js';
 import { Sim } from './sim.js';
 import { env, initWeather, drawSky, drawRain, sunRays, windowRain, lighting, spMin, wx } from './env.js';
@@ -9,7 +10,7 @@ import { openFP } from './fp.js';
 import { initPWA } from './pwa.js';
 
 const $ = (s) => document.querySelector(s), cv = $('#cv'), ctx = cv.getContext('2d'), tip = $('#tip'), q = new URLSearchParams(location.search);
-const ov = document.createElement('canvas'), sim = new Sim(), staticCv = renderStatic();
+const ov = document.createElement('canvas'), sim = new Sim(), staticCv = renderStatic(), staticHi = epx(staticCv, 1);
 let W = 0, H = 0, dpr = 1, scene = { items: [], wall: [], hits: [] }, list = [], proposals = new Set(), hover = null;
 let wallMode = ['raised', 'cut', 'down'].includes(q.get('walls')) ? q.get('walls') : 'cut', follow = q.get('follow') === '1';
 const minZ = () => Math.min(W / WORLD.w, H / WORLD.h);
@@ -56,15 +57,19 @@ const cb = {
 // ---------- telões com métricas reais da Mulareks ----------
 const kfmt = (n) => (n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1) + 'k' : String(Math.round(n)));
 function tvText(c, d, t) {
-  const rows = Object.values(S.quota || {}), total = rows.reduce((a, r) => a + r.allocated + r.extra_grant, 0), used = rows.reduce((a, r) => a + r.used, 0), tk = S.taskCounts || {}, day = new Date().toDateString();
-  const cnt = (k) => (S.log || []).filter((l) => l.kind === k && new Date(l.created_at).toDateString() === day).length, w = d.spr.cv.width, x0 = d.x - w / 2 + 3, y0 = d.y - 3 - d.spr.cv.height + 2;
-  c.save(); c.font = 'bold 4.4px monospace'; c.textBaseline = 'top'; c.beginPath(); c.rect(x0 - 2, y0 - 1, w - 2, d.spr.cv.height - 2); c.clip();
-  c.fillStyle = '#0d1a2e'; c.fillRect(x0 - 2, y0 - 1, w, d.spr.cv.height);
-  const line = (i, txt, col) => { c.fillStyle = col; c.fillText(txt, x0, y0 + 1 + i * 5.6); };
-  if (d.tv === 'tasks') { line(0, 'TAREFAS', '#35e0ff'); line(1, `feitas ${tk.done ?? 0}`, '#8fe3a0'); line(2, `andamento ${(tk.doing ?? 0) + (tk.in_review ?? 0)}`, '#ffe14a'); line(3, `fila ${tk.todo ?? 0}`, '#ff9fb1'); }
-  else if (d.tv === 'tok') { const p = total ? used / total : 0; line(0, 'TOKENS HOJE', '#35e0ff'); line(1, `${kfmt(used)}/${kfmt(total)}`, '#fff'); c.fillStyle = '#233a5c'; c.fillRect(x0, y0 + 13, w - 8, 3); c.fillStyle = p > 0.85 ? '#ff6b7d' : p > 0.6 ? '#ffe14a' : '#5fd68a'; c.fillRect(x0, y0 + 13, (w - 8) * Math.min(1, p), 3); line(3.3, `${Math.round(p * 100)}% usado`, '#cdbbf0'); }
-  else { line(0, 'MULAREKS · HOJE', '#d9a6ff'); line(1, `commits ${cnt('commit')}  merges ${cnt('merge')}`, '#8fe3a0'); line(2, `seguranca ${cnt('security')}`, '#ff9fb1'); line(3, `tarefas ${tk.done ?? 0}/${(tk.done ?? 0) + (tk.doing ?? 0) + (tk.todo ?? 0)}`, '#ffe14a'); line(4, `equipe ${sim.emps.filter((e) => e.id !== 'eloa' && !['left', 'offline'].includes(e.status)).length} online`, '#35e0ff'); }
-  c.globalAlpha = 0.06 + 0.03 * Math.sin(t * 3); c.fillStyle = '#fff'; c.fillRect(x0 - 2, y0 - 1 + ((t * 8) % d.spr.cv.height), w, 1); c.restore();
+  const rows = Object.values(S.quota || {}), total = rows.reduce((a, r) => a + r.allocated + r.extra_grant, 0), used = rows.reduce((a, r) => a + r.used, 0), tk = S.taskCounts || {}, qa = S.qa || { ok: 0, bad: 0 }, day = new Date().toDateString();
+  const cnt = (k) => (S.log || []).filter((l) => l.kind === k && new Date(l.created_at).toDateString() === day).length;
+  const w = d.spr.cv.width, h = d.spr.cv.height, x0 = d.x - w / 2 + 2, y0 = d.y - 3 - h + 2, iw = w - 4, ih = h - 4, F = 'system-ui,Segoe UI,Arial,sans-serif';
+  c.save(); c.beginPath(); c.roundRect(x0, y0, iw, ih, 2.5); c.clip();
+  const g = c.createLinearGradient(0, y0, 0, y0 + ih); g.addColorStop(0, '#16284a'); g.addColorStop(1, '#0b1428'); c.fillStyle = g; c.fillRect(x0, y0, iw, ih);
+  const txt = (s2, x, y, col, size, wt = 700, al = 'left') => { c.font = `${wt} ${size}px ${F}`; c.fillStyle = col; c.textAlign = al; c.fillText(s2, x, y); };
+  const dot = 0.5 + 0.5 * Math.sin(t * 3); c.fillStyle = `rgba(95,214,138,${0.4 + 0.6 * dot})`; c.beginPath(); c.arc(x0 + iw - 4, y0 + 4, 1.3, 0, 7); c.fill();
+  const cell = (label, val, col, cx2, cy2, cw) => { txt(label, cx2 + cw / 2, cy2 + 4, '#9db4d8', 3.4, 600, 'center'); txt(String(val), cx2 + cw / 2, cy2 + 13.5, col, 10.5, 800, 'center'); };
+  if (d.tv === 'tasks') { txt('TAREFAS', x0 + 3, y0 + 6.5, '#35e0ff', 4.6, 800); const cw = iw / 3; cell('FILA', tk.todo ?? 0, '#ff9fb1', x0, y0 + 9, cw); cell('FAZENDO', (tk.doing ?? 0) + (tk.in_review ?? 0), '#ffe14a', x0 + cw, y0 + 9, cw); cell('FEITAS', tk.done ?? 0, '#8fe3a0', x0 + 2 * cw, y0 + 9, cw); }
+  else if (d.tv === 'tok') { const p = total ? used / total : 0, col = p > 0.85 ? '#ff6b7d' : p > 0.6 ? '#ffe14a' : '#5fd68a'; txt('TOKENS HOJE', x0 + 3, y0 + 6.5, '#35e0ff', 4.6, 800); txt(Math.round(p * 100) + '%', x0 + iw / 2, y0 + 22, col, 15, 800, 'center'); c.fillStyle = '#233a5c'; c.fillRect(x0 + 4, y0 + ih - 7, iw - 8, 3); c.fillStyle = col; c.fillRect(x0 + 4, y0 + ih - 7, (iw - 8) * Math.min(1, p), 3); txt(`${kfmt(used)} de ${kfmt(total)}`, x0 + iw / 2, y0 + ih - 9, '#cdd8ee', 3.6, 600, 'center'); }
+  else { txt('MULAREKS · AO VIVO', x0 + 3, y0 + 6.5, '#d9a6ff', 4.6, 800); const cw = iw / 2, top = y0 + 9, rh = (ih - 10) / 2, pct = qa.ok + qa.bad ? Math.round((100 * qa.ok) / (qa.ok + qa.bad)) + '%' : '—';
+    cell('ENTREGAS (merges)', cnt('merge'), '#8fe3a0', x0, top, cw); cell('COMMITS HOJE', cnt('commit'), '#35e0ff', x0 + cw, top, cw); cell('TAREFAS FEITAS', tk.done ?? 0, '#ffe14a', x0, top + rh, cw); cell('QA APROVADO', pct, '#ff9fd8', x0 + cw, top + rh, cw); }
+  const gl = c.createLinearGradient(x0, y0, x0 + iw, y0 + ih); gl.addColorStop(0, 'rgba(255,255,255,.12)'); gl.addColorStop(0.35, 'rgba(255,255,255,0)'); c.fillStyle = gl; c.fillRect(x0, y0, iw, ih); c.restore();
 }
 
 // ---------- luzes ----------
@@ -88,7 +93,7 @@ function frame(nowMs) {
   cam.z += (cam.tz - cam.z) * Math.min(1, dt * 8); clampCam();
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); drawSky(ctx, W, H);
   ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(cam.z, cam.z); ctx.translate(-cam.x, -cam.y); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(staticCv, WORLD.x, WORLD.y);
+  ctx.drawImage(staticHi, WORLD.x, WORLD.y, WORLD.w, WORLD.h);
   list.length = 0;
   for (const sg of WALLS) { const h = wallH(sg, wallMode); list.push({ y: sg.horiz ? sg.y1 : Math.max(sg.y1, sg.y2), fn: (c) => drawWall(c, sg, h) }); }
   for (const it of scene.items) list.push({ y: it.sy ?? it.y, fn: (c) => { c.shadowColor = 'rgba(25,10,45,.3)'; c.shadowBlur = 3 * dpr; c.shadowOffsetY = 1.5 * dpr; blit(c, it.spr, it.x, it.y); c.shadowColor = 'transparent'; if (it.elevator !== undefined) drawElev(c, it.x, it.y, sim.elev[it.elevator].open); } });

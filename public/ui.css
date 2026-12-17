@@ -77,3 +77,31 @@ select,input[type=text],input[type=number],input[type=password],textarea{backgro
 body.fp #vig{opacity:0}
 .glass{border-radius:20px;box-shadow:0 8px 26px rgba(10,4,24,.45),inset 0 1px 0 rgba(255,255,255,.12)}
 .btn,.seg button:first-child{border-radius:12px}.ib{border-radius:13px}.tm{border-radius:16px}.sheet,.card{border-radius:24px}#bar,#barf{border-radius:10px}
+/* ---------- cenas em 1ª pessoa: realista e aconchegante ---------- */
+#fp .scene{background-color:#2a1d14}
+.fpA .scene{background:radial-gradient(circle at 18% 22%,rgba(255,196,120,.35),transparent 18%),radial-gradient(circle at 78% 16%,rgba(120,170,255,.28),transparent 22%),radial-gradient(circle at 60% 30%,rgba(255,120,190,.2),transparent 15%),linear-gradient(#2a2340,#15101f 60%,#0e0a14)}
+.mon{border:14px solid #1b1824;border-radius:22px;box-shadow:0 0 0 2px #3a3350,0 30px 70px #000c,0 0 90px rgba(150,110,255,.18);background:#111827}
+.mon:before{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.09),transparent 32%,transparent 70%,rgba(255,255,255,.04))}
+.tabs{background:#141024}.tabs button{border-radius:10px 10px 0 0;background:#241c3d}.pane{background:linear-gradient(#1b1533,#140f26)}
+.desk{height:9vh;background:repeating-linear-gradient(92deg,rgba(0,0,0,.06) 0 3px,transparent 3px 9px),linear-gradient(#8a5a36,#5a3a22 60%,#3c2616);border-top:3px solid #b07a4c;box-shadow:0 -10px 30px #0008}
+.fpB .scene{background:radial-gradient(ellipse at 50% 0,rgba(255,225,170,.28),transparent 55%),linear-gradient(#d9c9ae,#a99476 55%,#6b5a43)}
+.wb{border:10px solid #9aa2ad;border-radius:12px;box-shadow:0 14px 40px #0007,inset 0 0 30px rgba(0,0,0,.08)}
+.tbl{background:repeating-linear-gradient(92deg,rgba(0,0,0,.07) 0 2px,transparent 2px 8px),linear-gradient(#9a6b40,#6a4526 55%,#3f2814);border-top:6px solid #c48f5c;box-shadow:0 -12px 40px #0006}
+.pp .pt{background:linear-gradient(#5a3f78,#3a2a55);box-shadow:0 8px 18px #0006}
+.fpC .scene{background:radial-gradient(circle at 50% 18%,rgba(255,205,130,.45),transparent 40%),repeating-linear-gradient(92deg,rgba(0,0,0,.07) 0 3px,transparent 3px 10px),linear-gradient(#8a5a36,#4a2f1b)}
+.card{background:#fdf6e6;color:#2a2230;border:0;border-radius:6px 6px 16px 16px;box-shadow:0 24px 60px #000a,0 0 0 1px #0002;transform:translate(-50%,-50%) rotate(-.6deg)}
+.card:before{content:"";position:absolute;left:50%;top:-12px;width:90px;height:26px;transform:translateX(-50%) rotate(2deg);background:rgba(255,226,140,.8);box-shadow:0 2px 6px #0003}
+.card .btn{box-shadow:0 3px 0 #0003}.card .why{background:#fff4c9;color:#3a2d00}.card b,.card h3{color:#4a2a7a}.card a{color:#1a5fb4}.card small{color:#6a5a7a!important}
+.fpD .scene{background:repeating-linear-gradient(92deg,rgba(0,0,0,.08) 0 3px,transparent 3px 10px),radial-gradient(circle at 50% 10%,rgba(255,205,130,.35),transparent 45%),linear-gradient(#7a4f2e,#3a2414)}
+.nb{border-radius:8px 18px 18px 8px;box-shadow:0 26px 60px #000b,inset -10px 0 24px rgba(0,0,0,.08)}
+.fpM .scene{background:repeating-linear-gradient(92deg,rgba(0,0,0,.08) 0 3px,transparent 3px 10px),linear-gradient(#6b4528,#2f1d10)}
+.cork{position:absolute;left:50%;top:4vh;transform:translateX(-50%);width:min(980px,96vw);height:90vh;overflow:auto;border:16px solid #6a4426;border-radius:14px;box-shadow:0 0 0 3px #8a5c34,0 30px 70px #000b,inset 0 0 40px rgba(0,0,0,.35);padding:18px 20px;background:radial-gradient(rgba(90,55,25,.35) 1px,transparent 1.5px) 0 0/7px 7px,radial-gradient(rgba(255,220,170,.18) 1px,transparent 1.5px) 3px 3px/9px 9px,#b98650}
+.mh{font:800 28px "Segoe Print","Comic Sans MS",cursive,system-ui;color:#fff7e0;text-shadow:0 3px 0 #6a4426;margin:0 0 10px;text-align:center;letter-spacing:1px}
+.mrow{display:flex;gap:22px;justify-content:center;align-items:flex-start;flex-wrap:wrap;margin-bottom:16px}
+.pol{position:relative;background:#fff;padding:12px 12px 14px;box-shadow:0 10px 24px #0007;transform:rotate(-2deg);text-align:center;color:#3a2430;width:190px}.pol .pt{background:linear-gradient(#e9d6ff,#c9a8f0);border-radius:2px;margin:0 auto 6px}.pol b{display:block;font:700 18px "Segoe Print","Comic Sans MS",cursive}.pol small{display:block;color:#b8860b;font-weight:700;margin-top:3px}.pol em{display:block;font-size:11px;opacity:.7}
+.tape{position:absolute;left:50%;top:-12px;width:70px;height:22px;background:rgba(255,226,140,.8);transform:translateX(-50%) rotate(-3deg);box-shadow:0 2px 5px #0003}
+.mn{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px}
+.pn{position:relative;padding:16px 12px 10px;color:#3a2d00;transform:rotate(var(--r,-2deg));box-shadow:2px 6px 12px rgba(0,0,0,.4);font:600 13px/1.35 "Segoe Print","Comic Sans MS",cursive,system-ui;background:#ffe27a}
+.pn.r{background:#ffa3b5;color:#4a0e1e}.pn.g{background:#aef0bd;color:#103a1d}.pn.b{background:#a9d6ff;color:#0e2a4a}
+.pn small{display:block;opacity:.75;font-size:11px;margin-bottom:3px}.pn b{display:block;font-weight:700;margin:1px 0}.pn em{display:block;opacity:.7;font-size:11px;margin-top:4px;font-style:normal}
+.pin{position:absolute;left:50%;top:-5px;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a8a,#c0262d 60%,#701018);box-shadow:0 3px 4px #0006;transform:translateX(-50%)}

@@ -15,8 +15,8 @@ export function closeFP() {
 export function openFP(mode, arg) {
   if (cur === 'B' && mode !== 'B' && S.meeting) return toast('Encerre a reunião antes de sair da mesa.', 1);
   const fp = $('#fp'); offs.forEach((f) => f()); offs = []; cur = mode; fp.className = 'open fp' + mode; fp.innerHTML = '<div class="scene"></div>';
-  const btn = el('<button class="btn close">' + (mode === 'D' ? 'Fechar Caderno' : mode === 'E' ? 'Guardar Celular' : mode === 'B' ? '' : '✕ Sair') + '</button>'); if (mode !== 'B') { btn.onclick = closeFP; fp.append(btn); }
-  const root = $('.scene', fp); ({ A: modeA, B: modeB, C: modeC, D: modeD, E: modeE })[mode](root, arg);
+  const btn = el('<button class="btn close">' + (mode === 'D' ? 'Fechar Caderno' : mode === 'E' ? 'Guardar Celular' : mode === 'M' ? 'Voltar ao escritório' : mode === 'B' ? '' : '✕ Sair') + '</button>'); if (mode !== 'B') { btn.onclick = closeFP; fp.append(btn); }
+  const root = $('.scene', fp); ({ A: modeA, B: modeB, C: modeC, D: modeD, E: modeE, M: modeM })[mode](root, arg);
   document.body.classList.add('fp'); requestAnimationFrame(() => requestAnimationFrame(() => fp.classList.add('show')));
 }
 const act = (b, fn) => (b.onclick = async () => { b.disabled = true; try { await fn(); } catch (e) { err(e); } b.disabled = false; });
@@ -146,4 +146,17 @@ async function modeE(root, id) {
     const send = async (payload, label) => { bub(label, true); const w = bub('digitando…'); try { const r = await api('internal-chat', { method: 'POST', body: { employee_id: eid, ...payload } }); w.textContent = r.reply || r.text || 'Anotado!'; } catch (er) { w.textContent = '⚠️ ' + er.message; } w.scrollIntoView(); };
     $('#ms', root).onclick = () => { const i = $('#mt', root), t = i.value.trim(); if (t) { i.value = ''; send({ text: t }, t); } }; $('#mt', root).onkeydown = (ev) => { if (ev.key === 'Enter') $('#ms', root).click(); }; };
   id ? chat(id) : list(); const h = () => { if (cur === 'E' && !hd.querySelector('button')) list(); }; on('unread', h);
+}
+
+// ===================== M — Mural de Conquistas (quadro de cortiça) =====================
+function modeM(root) {
+  const week = Date.now() - 7 * 864e5, score = {}; for (const l of S.log) if (l.employee_id && ['commit', 'merge', 'security'].includes(l.kind) && new Date(l.created_at) > week) score[l.employee_id] = (score[l.employee_id] || 0) + (l.kind === 'security' ? 2 : 1);
+  const rank = Object.entries(score).sort((a, b) => b[1] - a[1]).slice(0, 3), win = rank[0] && empById(rank[0][0]);
+  const KIND = { commit: ['y', '📝 Commit'], merge: ['g', '🚀 Entrega'], security: ['r', '🛡️ Segurança'], info: ['b', '💡 Nota'] };
+  const notes = S.log.slice(0, 18).map((l, i) => { const bug = l.kind === 'security' || /bug/i.test(l.title), k = bug ? ['r', '🐞 Bug / segurança'] : KIND[l.kind] || ['y', '📌'], e = empById(l.employee_id);
+    return `<div class="pn ${k[0]}" style="--r:${((i * 53) % 9) - 4}deg"><i class="pin"></i><small>${k[1]}</small><b>${esc(l.title)}</b><em>${e ? esc(first(e)) : ''}${l.url && l.url !== '#' ? ` · <a href="${esc(l.url)}" target="_blank" rel="noopener">abrir</a>` : ''}</em></div>`; }).join('');
+  root.innerHTML = `<div class="cork"><div class="mh">Mural Mulareks</div><div class="mrow">${win ? `<div class="pol"><i class="tape"></i><span id="wp"></span><b>${esc(win.name)}</b><small>⭐ Funcionário(a) da Semana ⭐</small><em>${rank[0][1]} pontos em entregas e segurança</em></div>` : ''}
+  ${rank.length > 1 ? `<div class="pn b" style="--r:3deg;min-width:190px"><i class="pin"></i><small>🏆 Placar da semana</small>${rank.map((r, i) => `<b>${['🥇', '🥈', '🥉'][i]} ${esc(first(empById(r[0])) || r[0])} — ${r[1]} pts</b>`).join('')}</div>` : ''}</div>
+  <div class="mn">${notes || '<div class="pn y"><i class="pin"></i><b>Ainda sem post-its. A equipe está começando o dia!</b></div>'}</div></div>`;
+  if (win) $('#wp', root).append(portrait(win, 120, 'happy'));
 }

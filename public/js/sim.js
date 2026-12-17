@@ -1,6 +1,6 @@
-import { lookFor, drawChar } from './chars.js';
+import { lookFor, drawCharHi } from './chars.js';
 import { layout, route, nodePt, nearestNode, assignSlot, carColor, carType, car, ROOMS, roomAt, inBuilding, dog, drawElev } from './world.js';
-import { hash, E, R } from './draw.js';
+import { hash, E, R, blit } from './draw.js';
 
 const SPEED = 54, CAR_SPEED = 80;
 const EXPR = { focused: 'focused', happy: 'happy', tired: 'tired', frustrated: 'frustrated', attentive: 'attentive' };
@@ -125,9 +125,9 @@ export class Sim {
   collect(out, t) {
     for (const a of this.actors.values()) {
       if (!a.present) continue;
-      out.push({ y: a.y, fn: (c) => drawChar(c, a.x, a.y, a.look, { t: a.t + 0, anim: a.anim, sit: a.sit, face: a.face, expr: EXPR[a.emp.mood] || 'focused', alpha: a.alpha }) });
+      out.push({ y: a.y, fn: (c) => drawCharHi(c, a.x, a.y, a.look, { t: a.t + 0, anim: a.anim, sit: a.sit, face: a.face, expr: EXPR[a.emp.mood] || 'focused', alpha: a.alpha }) });
     }
-    for (const c of this.cars.values()) if (c.state !== 'gone') out.push({ y: c.y - 2, fn: (cx) => { const s = car(c.type, c.col); cx.drawImage(s.cv, Math.round(c.x - s.ax), Math.round(c.y - s.ay)); } });
+    for (const c of this.cars.values()) if (c.state !== 'gone') out.push({ y: c.y - 2, fn: (cx) => { const s = car(c.type, c.col); blit(cx, s, c.x, c.y); } });
     const p = this.pet; out.push({ y: p.y, fn: (c) => { c.save(); if (p.dir < 0) { c.translate(Math.round(p.x) * 2, 0); c.scale(-1, 1); } dog(p.state === 'sit' ? 'idle' : p.state, t)(c, Math.round(p.x), Math.round(p.y)); c.restore(); } });
   }
   drawElevators(c, items) { for (const it of items) if (it.elevator !== undefined) drawElev(c, it.x, it.y - 3, this.elev[it.elevator].open); }

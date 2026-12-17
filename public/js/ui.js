@@ -73,7 +73,8 @@ function drawLeaves() {
 
 // ---------- mural ----------
 const KIND = { commit: ['', '📝 Commit'], merge: ['ok', '✅ Merge'], security: ['bug', '🛡️ Segurança'], info: ['', 'ℹ️ Info'] };
-export function openMural() {
+export function openMural() { openFP('M'); }
+export function openMuralOld() {
   const week = Date.now() - 7 * 864e5, score = {}; for (const l of S.log) if (l.employee_id && ['commit', 'merge', 'security'].includes(l.kind) && new Date(l.created_at) > week) score[l.employee_id] = (score[l.employee_id] || 0) + (l.kind === 'security' ? 2 : 1);
   const top = Object.entries(score).sort((a, b) => b[1] - a[1])[0], tw = top && empById(top[0]);
   const notes = S.log.slice(0, 24).map((l, i) => { const bug = l.kind === 'security' || /bug/i.test(l.title); const k = bug ? 'bug' : (KIND[l.kind] || ['', ''])[0]; const e = empById(l.employee_id);

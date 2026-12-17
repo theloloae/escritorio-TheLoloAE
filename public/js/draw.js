@@ -14,4 +14,5 @@ export function E(c, cx, cy, rx, ry, col) {   // elipse "pixelada" por linhas
 export function mk(w, h, fn) { const cv = document.createElement('canvas'); cv.width = Math.ceil(w); cv.height = Math.ceil(h); const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; fn(c, cv.width, cv.height); return cv; }
 // sprite com âncora na base-centro
 export const S = (w, h, fn, ax = w / 2) => ({ cv: mk(w, h, fn), ax, ay: h });
-export const blit = (c, s, x, y, a = 1) => { if (a !== 1) c.globalAlpha = a; c.drawImage(s.cv, Math.round(x - s.ax), Math.round(y - s.ay)); if (a !== 1) c.globalAlpha = 1; };
+import { epx } from './smooth.js';
+export const blit = (c, s, x, y, a = 1) => { if (a !== 1) c.globalAlpha = a; c.drawImage(s.hi || (s.hi = epx(s.cv, 2)), Math.round(x - s.ax), Math.round(y - s.ay), s.cv.width, s.cv.height); if (a !== 1) c.globalAlpha = 1; };
