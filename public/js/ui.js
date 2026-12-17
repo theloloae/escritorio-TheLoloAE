@@ -101,7 +101,7 @@ export function initUI() {
   addEventListener('office:mural', openMural); addEventListener('office:notebook', () => openFP('D')); addEventListener('office:ceo-desk', () => openFP('A'));
   addEventListener('office:employee', (ev) => { const id = ev.detail.id; if (id === 'eloa') return openFP('A'); if (S.proposals.some((p) => p.employee_id === id && ['pending', 'explained'].includes(p.status))) openFP('C', id); else openSheet(id); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
-  addEventListener('office:pet', petDog); addEventListener('office:arcade', openArcade);
+  addEventListener('office:pet', petDog); addEventListener('office:arcade', openArcade); addEventListener('office:pool', openPool);
   let sig = ''; setInterval(() => { const s = S.emps.map((e) => e.id + e.mood + e.status).join(); if (s !== sig) { sig = s; drawTeam(); } }, 600);
   S.sync = () => { drawTeam(); drawBar(); drawLeaves(); }; S.sync();
 }
@@ -126,4 +126,12 @@ export function openArcade() {
   cv.onpointerdown = (e) => { if (!on) return; const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * (320 / r.width), y = (e.clientY - r.top) * (240 / r.height); const i = items.find((q) => Math.hypot(q.x - x, q.y - y) < 14); if (i) { items = items.filter((q) => q !== i); score++; } };
   box.querySelector('#ast').onclick = () => { score = 0; left = 30; items = []; spawn = 0; on = true; last = performance.now(); requestAnimationFrame(loop); };
   draw(); g.fillStyle = '#fff'; g.fillText('Aperte Jogar', 120, 130);
+}
+
+// ---------- área externa: piscina e jogos ----------
+export function openPool() {
+  const b = openModal(`<h2>🏊 Área externa</h2><p class="tip">Piscina, espreguiçadeiras e jogos. Escolha uma atividade. (Por enquanto a equipe ainda não vai até aqui sozinha.)</p><div class="lst">
+    <button class="btn" data-a="nadar">🏊 Nadar um pouco</button><button class="btn" data-a="bocha">🎳 Jogar bocha no gramado</button><button class="btn" data-a="sol">😎 Tomar sol no espreguiçadeira</button><button class="btn" data-a="churras">🍢 Churrasquinho de fim de expediente</button></div>`);
+  const msgs = { nadar: 'Você deu 20 braçadas. Refrescante! 💦', bocha: 'Bocha: você fez 2 pontos. A equipe quer revanche!', sol: 'Um momento de sol no deck. Sua reserva de energia agradece ☀️', churras: 'Churrasquinho marcado para as 18:00 (só na hora extra). 🍢' };
+  b.querySelectorAll('[data-a]').forEach((x) => (x.onclick = () => { toast(msgs[x.dataset.a]); closeModal(); }));
 }

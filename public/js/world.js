@@ -308,6 +308,11 @@ export function renderStatic() {
     for (const [x, y] of [[200, 762], [420, 762], [590, 762], [230, 888], [420, 888], [590, 888]]) { R(c, x, y - 14, 1, 14, '#333'); R(c, x - 2, y - 15, 5, 2, '#ffe9a0'); }
     forest(c, W.x, 905, W.w, 215, 21, 17);
     for (const [x, y, w, h] of [[640, 770, 330, 120]]) forest(c, x, y, w, h, 31, 21);
+    // área externa: piscina com deck, espreguiçadeiras e guarda-sol
+    R(c, 668, 800, 252, 96, '#d8c2a0'); R(c, 672, 804, 244, 88, '#c9ad86'); R(c, 680, 812, 228, 72, '#2a2f3a'); R(c, 684, 816, 220, 64, '#3fc1e0');
+    for (let x = 700; x < 890; x += 26) R(c, x, 818, 14, 1, '#9be6f5'); R(c, 684, 816, 220, 3, '#bff3ff'); R(c, 892, 834, 8, 6, '#ffffff');
+    for (const x of [690, 740]) { R(c, x, 896, 16, 6, '#f4f4f4'); R(c, x, 896, 16, 1, '#e6a0b0'); }
+    for (const [x, y] of [[850, 900], [880, 900]]) { R(c, x, y - 12, 2, 16, '#6b4a2c'); R(c, x - 10, y - 14, 22, 5, '#ff7a8a'); R(c, x - 8, y - 9, 18, 2, '#ffe9f0'); }
     // janela da frente do terraço, planters, bancos
     for (let x = 60; x < 960; x += 120) c.drawImage(planter(40).cv, x, 543);
     for (let x = 100; x < 960; x += 240) c.drawImage(planter(40).cv, x, 40);
@@ -397,6 +402,7 @@ export function buildItems(emps, L) {
   dec(cork(44, 26, 5), 800, 204); dec(clock(), 860, 204);
   add(table(32, 20, '#e8dcc4'), 842, 292); add(woodChair(), 824, 296); add(woodChair(), 860, 296); add(woodChair(), 842, 276); add(plant('md'), 740, 306);
   hits.push({ kind: 'mural', x: 800, y: 192, r: 20 });
+  hits.push({ kind: 'pool', x: 792, y: 848, r: 46 });
   items.push({ spr: S(26, 34, (c) => { R(c, 0, 0, 26, 34, '#2b1d4a'); R(c, 3, 4, 20, 14, '#0b2b4a'); R(c, 5, 6, 16, 10, '#38e0ff'); R(c, 6, 22, 14, 3, '#ffd86b'); R(c, 4, 30, 18, 4, '#1d1431'); }), x: 935, y: 352 });
   hits.push({ kind: 'arcade', x: 935, y: 352, r: 16 });
   // Lounge
