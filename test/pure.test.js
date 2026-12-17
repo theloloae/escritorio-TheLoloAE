@@ -16,7 +16,7 @@ test('cota e teto por hora', () => {
 });
 test('fuso e fases (UTC-3)', () => {
   const t = nowParts(new Date('2026-12-14T12:05:00Z')); assert.deepEqual([t.date, t.minutes], ['2026-12-14', 545]);
-  assert.equal(phase(530), 'arrival'); assert.equal(phase(1079), 'work'); assert.equal(phase(1080), 'overtime'); assert.equal(phase(1260), 'closed');
+  assert.equal(phase(470), 'before'); assert.equal(phase(480), 'work'); assert.equal(phase(1079), 'work'); assert.equal(phase(1080), 'overtime'); assert.equal(phase(1260), 'closed');
   assert.equal(hoursLeft(540), 9);
 });
 test('empréstimo: Gabi cede; ninguém cede se todos zerados', () => {
