@@ -385,13 +385,13 @@ export function buildItems(emps, L) {
   add(table(116, 30, '#9a6a3c'), T.x, T.y);
   for (const x of [90, 110, 130, 150, 170]) { add(chair('#2f3340'), x, 264, { sy: 252 }); add(chairBack('#2f3340'), x, 308); }
   add(chair('#2f3340'), 58, 282); add(chair('#2f3340'), 202, 282);
-  dec(whiteboard(60, 22, 'flow'), 92, 204); wall.push({ spr: wallTV(62, 32), x: 164, y: 204, tv: 'tasks' });
+  dec(whiteboard(60, 22, 'flow'), 92, 204);
   add(plant('lg'), 54, 330); add(plant('lg'), 206, 330); add(plant('md'), 56, 226); add(counter(36), 196, 232); add(coffeeM(), 192, 220);
   // Sala Grande
   for (const [i, x] of [[0, 262], [1, 676]]) { add(plant('lg'), x, 372); void i; }
   add(plant('md'), 252, 226); add(plant('md'), 690, 226); add(printer(), 262, 232 + 12); add(cooler(), 676, 242);
   add(plant('sm'), 360, 288); add(plant('sm'), 570, 288);
-  dec(clock(), 470, 204); dec(whiteboard(50, 22, 'chart'), 350, 204); wall.push({ spr: wallTV(58, 34), x: 600, y: 204, tv: 'tok' }); dec(cork(34, 22, 8), 260, 204); dec(art('book'), 660, 204);
+  dec(clock(), 650, 204); for (const [x, k] of [[272, 'sites'], [412, 'wa'], [552, 'team']]) wall.push({ spr: wallTV(130, 42), x, y: 204, tv: k });
   // Copa
   add(counter(122), 810, 228); add(coffeeM(), 770, 217); add(micro(), 818, 214); add(sink(), 856, 228); add(fridge(), 916, 232); add(shelf(26, 9), 944, 232);
   dec(cork(44, 26, 5), 800, 204); dec(clock(), 860, 204);
@@ -409,7 +409,7 @@ export function buildItems(emps, L) {
   // Hall
   add(elevCore(), 416, 453, { sy: 447 }); add(S(1, 1, () => {}), 396, 453, { elevator: 0, sy: 447.5 }); add(S(1, 1, () => {}), 436, 453, { elevator: 1, sy: 447.5 });
   add(reception(), 560, 504); add(sofa(48, '#7a6fa8'), 420, 530); add(plant('lg'), 372, 470); add(plant('lg'), 628, 530); add(plant('md'), 372, 530);
-  dec(flat(76, 12, '#241338'), 560, 414); wall.push({ neon: 'MULAREKS', x: 560, y: 414 }); wall.push({ spr: wallTV(88, 42), x: 652, y: 414, tv: 'mul' });
+  dec(flat(76, 12, '#241338'), 560, 414); wall.push({ neon: 'MULAREKS', x: 560, y: 414 }); 
   // Corredores
   add(plant('lg'), 52, 188); add(bench(40), 100, 342); add(plant('md'), 232, 395); add(plant('md'), 702, 396); add(plant('lg'), 948, 194); add(plant('md'), 52, 548 - 0);
   add(bench(44), 150, 530); add(plant('lg'), 220, 522); add(plant('lg'), 700, 522); add(bench(40), 540, 394);

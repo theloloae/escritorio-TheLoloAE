@@ -10,7 +10,7 @@ function demoQuota() {
   q.ceo_direct = { employee_id: 'ceo_direct', allocated: 14400, extra_grant: 0, borrowed_in: 0, lent_out: 0, used: Math.round(14400 * f * 0.2) };
   S.quota = q; emit('quota');
 }
-export const loadQuota = async () => { if (S.demo) { S.taskCounts = { done: 14, doing: 3, in_review: 1, todo: 6 }; S.qa = { ok: 9, bad: 2 }; return demoQuota(); } S.sb.from('board_events').select('kind').in('kind', ['qa_approve', 'qa_reject']).gte('created_at', today() + 'T00:00:00-03:00').limit(500).then(({ data }) => { const ok = (data || []).filter((r) => r.kind === 'qa_approve').length; S.qa = { ok, bad: (data || []).length - ok }; });
+export const loadQuota = async () => { if (S.demo) { S.taskCounts = { done: 14, doing: 3, in_review: 1, todo: 6 }; S.qa = { ok: 9, bad: 2 }; S.settings = { whatsapp: { configured: false } }; return demoQuota(); } S.sb.from('board_events').select('kind').in('kind', ['qa_approve', 'qa_reject']).gte('created_at', today() + 'T00:00:00-03:00').limit(500).then(({ data }) => { const ok = (data || []).filter((r) => r.kind === 'qa_approve').length; S.qa = { ok, bad: (data || []).length - ok }; });
   S.sb.from('tasks').select('status').limit(1000).then(({ data }) => { const k = {}; for (const r of data || []) k[r.status] = (k[r.status] || 0) + 1; S.taskCounts = k; }); const { data } = await S.sb.from('quota_daily').select('*').eq('date', today()); S.quota = Object.fromEntries((data || []).map((r) => [r.employee_id, r])); emit('quota'); };
 const SEED = [
   ['helena', 'Helena Vasconcelos', 'Gerente de Projetos & Tech Lead', 'own', 'alta', 'pro', 'SUV Preto VIP'], ['viktor', 'Viktor Rezende', 'Supervisor de QA & Segurança', 'own', 'alta', 'pro', 'Sedan Esportivo Prata'],
@@ -44,7 +44,7 @@ export async function startLive(cfg, cb, ui) {
   const sb = createClient(cfg.supabaseUrl, cfg.anonKey, { auth: { persistSession: true, autoRefreshToken: true } });
   let { data: { session } } = await sb.auth.getSession();
   while (!session) { const { email, password } = await ui.login(); const r = await sb.auth.signInWithPassword({ email, password }); if (r.error) ui.loginError(r.error.message); else session = r.data.session; }
-  S.sb = sb; ui.loginDone();
+  S.sb = sb; ui.loginDone(); api('settings').then((r) => { S.settings = r; }).catch(() => {});
   const { data: emps, error } = await sb.from('employees').select('*').eq('active', true).order('sort'); if (error) throw error;
   let list = emps; cb.onEmployees(list, true);
   const refreshProps = async () => { const { data } = await sb.from('proposals').select('*').in('status', ['pending', 'explained']); S.proposals = data || []; cb.onProposal(S.proposals); emit('proposals'); };

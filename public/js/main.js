@@ -58,18 +58,18 @@ const cb = {
 // ---------- telões com métricas reais da Mulareks ----------
 const kfmt = (n) => (n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1) + 'k' : String(Math.round(n)));
 function tvText(c, d, t) {
-  const rows = Object.values(S.quota || {}), total = rows.reduce((a, r) => a + r.allocated + r.extra_grant, 0), used = rows.reduce((a, r) => a + r.used, 0), tk = S.taskCounts || {}, qa = S.qa || { ok: 0, bad: 0 }, day = new Date().toDateString();
+  const rows = Object.values(S.quota || {}), total = rows.reduce((a, r) => a + r.allocated + r.extra_grant, 0), used = rows.reduce((a, r) => a + r.used, 0), tk = S.taskCounts || {}, qa = S.qa || { ok: 0, bad: 0 }, day = new Date().toDateString(), wa = S.settings?.whatsapp, crm = S.crm || {};
   const cnt = (k) => (S.log || []).filter((l) => l.kind === k && new Date(l.created_at).toDateString() === day).length;
   const w = d.spr.cv.width, h = d.spr.cv.height, x0 = d.x - w / 2 + 2, y0 = d.y - 3 - h + 2, iw = w - 4, ih = h - 4, F = 'system-ui,Segoe UI,Arial,sans-serif';
-  c.save(); c.beginPath(); c.roundRect(x0, y0, iw, ih, 2.5); c.clip();
-  const g = c.createLinearGradient(0, y0, 0, y0 + ih); g.addColorStop(0, '#16284a'); g.addColorStop(1, '#0b1428'); c.fillStyle = g; c.fillRect(x0, y0, iw, ih);
-  const txt = (s2, x, y, col, size, wt = 700, al = 'left') => { c.font = `${wt} ${size}px ${F}`; c.fillStyle = col; c.textAlign = al; c.fillText(s2, x, y); };
-  const dot = 0.5 + 0.5 * Math.sin(t * 3); c.fillStyle = `rgba(95,214,138,${0.4 + 0.6 * dot})`; c.beginPath(); c.arc(x0 + iw - 4, y0 + 4, 1.3, 0, 7); c.fill();
-  const cell = (label, val, col, cx2, cy2, cw) => { txt(label, cx2 + cw / 2, cy2 + 4, '#9db4d8', 3.4, 600, 'center'); txt(String(val), cx2 + cw / 2, cy2 + 13.5, col, 10.5, 800, 'center'); };
-  if (d.tv === 'tasks') { txt('TAREFAS', x0 + 3, y0 + 6.5, '#35e0ff', 4.6, 800); const cw = iw / 3; cell('FILA', tk.todo ?? 0, '#ff9fb1', x0, y0 + 9, cw); cell('FAZENDO', (tk.doing ?? 0) + (tk.in_review ?? 0), '#ffe14a', x0 + cw, y0 + 9, cw); cell('FEITAS', tk.done ?? 0, '#8fe3a0', x0 + 2 * cw, y0 + 9, cw); }
-  else if (d.tv === 'tok') { const p = total ? used / total : 0, col = p > 0.85 ? '#ff6b7d' : p > 0.6 ? '#ffe14a' : '#5fd68a'; txt('TOKENS HOJE', x0 + 3, y0 + 6.5, '#35e0ff', 4.6, 800); txt(Math.round(p * 100) + '%', x0 + iw / 2, y0 + 22, col, 15, 800, 'center'); c.fillStyle = '#233a5c'; c.fillRect(x0 + 4, y0 + ih - 7, iw - 8, 3); c.fillStyle = col; c.fillRect(x0 + 4, y0 + ih - 7, (iw - 8) * Math.min(1, p), 3); txt(`${kfmt(used)} de ${kfmt(total)}`, x0 + iw / 2, y0 + ih - 9, '#cdd8ee', 3.6, 600, 'center'); }
-  else { txt('MULAREKS · AO VIVO', x0 + 3, y0 + 6.5, '#d9a6ff', 4.6, 800); const cw = iw / 2, top = y0 + 9, rh = (ih - 10) / 2, pct = qa.ok + qa.bad ? Math.round((100 * qa.ok) / (qa.ok + qa.bad)) + '%' : '—';
-    cell('ENTREGAS (merges)', cnt('merge'), '#8fe3a0', x0, top, cw); cell('COMMITS HOJE', cnt('commit'), '#35e0ff', x0 + cw, top, cw); cell('TAREFAS FEITAS', tk.done ?? 0, '#ffe14a', x0, top + rh, cw); cell('QA APROVADO', pct, '#ff9fd8', x0 + cw, top + rh, cw); }
+  c.save(); c.beginPath(); c.roundRect(x0, y0, iw, ih, 3); c.clip();
+  const g = c.createLinearGradient(0, y0, 0, y0 + ih); g.addColorStop(0, '#1a2f57'); g.addColorStop(1, '#0a1226'); c.fillStyle = g; c.fillRect(x0, y0, iw, ih);
+  const txt = (s2, x, y, col, size, wt = 800, al = 'left') => { c.font = `${wt} ${size}px ${F}`; c.fillStyle = col; c.textAlign = al; c.textBaseline = 'alphabetic'; c.fillText(s2, x, y); };
+  const dot = 0.5 + 0.5 * Math.sin(t * 3); c.fillStyle = `rgba(95,214,138,${0.35 + 0.65 * dot})`; c.beginPath(); c.arc(x0 + iw - 5, y0 + 5, 1.8, 0, 7); c.fill();
+  const cols = (items, top) => { const cw = iw / items.length; items.forEach(([lab, val, col], i) => { const cx = x0 + cw * i + cw / 2; txt(String(val), cx, top + 15, col, 15, 800, 'center'); txt(lab, cx, top + 22, '#a9bde0', 5.4, 700, 'center'); }); };
+  const title = (s2, col) => txt(s2, x0 + 4, y0 + 8, col, 6.4, 800);
+  if (d.tv === 'sites') { title('SITES · MULAREKS', '#35e0ff'); cols([['ENTREGUES', tk.done ?? 0, '#8fe3a0'], ['EM CRIAÇÃO', (tk.doing ?? 0) + (tk.in_review ?? 0), '#ffe14a'], ['NA FILA', tk.todo ?? 0, '#ff9fb1']], y0 + 9); }
+  else if (d.tv === 'wa') { title('CLIENTES', '#7dffa8'); txt(wa?.configured ? '● WHATSAPP ON' : '○ WHATSAPP OFF', x0 + iw - 5, y0 + 8, wa?.configured ? '#5fd68a' : '#ffb35a', 5.2, 800, 'right'); cols([['LEADS NOVOS', crm.leads ?? 0, '#7dffa8'], ['ORÇAMENTOS', crm.quotes ?? 0, '#ffe14a'], ['APROVADOS', crm.won ?? 0, '#d9a6ff']], y0 + 9); }
+  else { const p = total ? used / total : 0, col = p > 0.85 ? '#ff6b7d' : p > 0.6 ? '#ffe14a' : '#5fd68a', qp = qa.ok + qa.bad ? Math.round((100 * qa.ok) / (qa.ok + qa.bad)) + '%' : '—'; title('EQUIPE · HOJE', '#d9a6ff'); cols([['TOKENS', Math.round(p * 100) + '%', col], ['COMMITS', cnt('commit'), '#35e0ff'], ['QA OK', qp, '#ff9fd8']], y0 + 9); c.fillStyle = '#233a5c'; c.fillRect(x0 + 5, y0 + ih - 4, iw - 10, 2); c.fillStyle = col; c.fillRect(x0 + 5, y0 + ih - 4, (iw - 10) * Math.min(1, p), 2); }
   const gl = c.createLinearGradient(x0, y0, x0 + iw, y0 + ih); gl.addColorStop(0, 'rgba(255,255,255,.12)'); gl.addColorStop(0.35, 'rgba(255,255,255,0)'); c.fillStyle = gl; c.fillRect(x0, y0, iw, ih); c.restore();
 }
 
@@ -107,10 +107,9 @@ function frame(nowMs) {
   ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(cam.z, cam.z); ctx.translate(-cam.x, -cam.y);
   for (const a of sim.actors.values()) {
     if (!a.present) continue; const top = a.y - (a.sit ? 24 : 26);
-    if (cam.z > 1.5 && a.id !== 'eloa') { ctx.font = 'bold 5px monospace'; const n = a.emp.name.split(' ')[0], w = ctx.measureText(n).width + 4; ctx.fillStyle = 'rgba(20,12,40,.7)'; ctx.fillRect(a.x - w / 2, a.y + 3, w, 7); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(n, a.x, a.y + 8.5); ctx.textAlign = 'left'; }
-    if (a.id === 'eloa' && cam.z > 1.2) { ctx.font = 'bold 5px monospace'; ctx.fillStyle = '#d9a6ff'; ctx.textAlign = 'center'; ctx.fillText('CEO ELOÁ', a.x, a.y + 8.5); ctx.textAlign = 'left'; }
+    if (cam.z > 0.8) { const fs = Math.max(4.5, 11.5 / cam.z), nm = a.id === 'eloa' ? 'Eloá · CEO' : a.emp.name.split(' ')[0]; ctx.font = `700 ${fs}px system-ui,Segoe UI,sans-serif`; const w = ctx.measureText(nm).width + fs * 1.1, hh = fs * 1.5; ctx.fillStyle = 'rgba(28,16,50,.86)'; ctx.beginPath(); ctx.roundRect(a.x - w / 2, a.y + 3, w, hh, hh / 2); ctx.fill(); ctx.fillStyle = a.id === 'eloa' ? '#ffd86b' : '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(nm, a.x, a.y + 3 + hh / 2 + fs * 0.05); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; }
     if (proposals.has(a.id)) { ctx.font = '10px serif'; ctx.fillText('💡', a.x + 5, top - 4 + Math.sin(t * 3) * 1.5); }
-    if (a.bubble) { ctx.font = 'bold 6px monospace'; const tx = a.bubble.text, w = ctx.measureText(tx).width + 8, bx = a.x - w / 2, by = top - 12; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(bx, by, w, 11, 3); ctx.fill(); ctx.beginPath(); ctx.moveTo(a.x - 2, by + 11); ctx.lineTo(a.x + 2, by + 11); ctx.lineTo(a.x, by + 14); ctx.fill(); ctx.fillStyle = '#22162f'; ctx.fillText(tx, bx + 4, by + 8); }
+    if (a.bubble) { const kk = clamp(11 / (6 * cam.z), 1, 2.4); ctx.save(); ctx.translate(a.x, top); ctx.scale(kk, kk); ctx.font = 'bold 6px system-ui,sans-serif'; const tx = a.bubble.text, w = ctx.measureText(tx).width + 8, bx = -w / 2, by = -12; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(bx, by, w, 11, 5); ctx.fill(); ctx.beginPath(); ctx.moveTo(-2, by + 11); ctx.lineTo(2, by + 11); ctx.lineTo(0, by + 14); ctx.fill(); ctx.fillStyle = '#22162f'; ctx.fillText(tx, bx + 4, by + 8); ctx.restore(); }
   }
   if (hover) { ctx.strokeStyle = '#ffe14a'; ctx.lineWidth = 1; ctx.beginPath(); if (hover.kind === 'actor') ctx.ellipse(hover.a.x, hover.a.y, 9, 4, 0, 0, 7); else ctx.arc(hover.x, hover.y, hover.r, 0, 7); ctx.stroke(); }
   ctx.restore();

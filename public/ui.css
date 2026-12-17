@@ -105,3 +105,19 @@ body.fp #vig{opacity:0}
 .pn.r{background:#ffa3b5;color:#4a0e1e}.pn.g{background:#aef0bd;color:#103a1d}.pn.b{background:#a9d6ff;color:#0e2a4a}
 .pn small{display:block;opacity:.75;font-size:11px;margin-bottom:3px}.pn b{display:block;font-weight:700;margin:1px 0}.pn em{display:block;opacity:.7;font-size:11px;margin-top:4px;font-style:normal}
 .pin{position:absolute;left:50%;top:-5px;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a8a,#c0262d 60%,#701018);box-shadow:0 3px 4px #0006;transform:translateX(-50%)}
+
+/* ---------- PC da Eloá realista ---------- */
+.mon{display:block;padding:0;background:#0b0b10;border:0;border-radius:18px;box-shadow:0 0 0 10px #1c1a24,0 0 0 12px #34304a,0 30px 70px #000c,0 0 90px rgba(130,150,255,.15);top:3.5vh;height:80vh;width:min(1040px,96vw)}
+.mon:after{bottom:-7vh;width:150px;height:7vh;background:linear-gradient(90deg,#1b1a22,#3a384a,#1b1a22);clip-path:polygon(18% 0,82% 0,100% 100%,0 100%)}
+.cam{position:absolute;left:50%;top:-8px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#222;box-shadow:0 0 0 2px #2a2833,0 0 4px #4af;z-index:6}
+.scr{position:absolute;inset:0;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;background:radial-gradient(circle at 20% 15%,rgba(255,190,120,.55),transparent 35%),radial-gradient(circle at 85% 80%,rgba(110,90,255,.6),transparent 40%),linear-gradient(135deg,#2a1b5e,#7b3fc4 55%,#e08aa8)}
+.ico{position:absolute;left:14px;top:14px;display:grid;gap:14px;font:600 11px system-ui;text-align:center;color:#fff;text-shadow:0 1px 3px #000a}.ico span{width:64px;line-height:1.25;font-size:10.5px}.ico span::first-line{font-size:26px}
+.win{position:relative;margin:2.2vh auto 0;width:min(900px,calc(100% - 120px));margin-left:max(96px,calc((100% - 900px)/2));flex:1;min-height:0;display:flex;flex-direction:column;background:#1b1533;border-radius:10px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.12)}
+.tb{display:flex;align-items:center;gap:6px;background:linear-gradient(#3b2d68,#2c2250);padding:7px 10px;font:600 12.5px system-ui}.tb span{flex:1}.tb b{width:26px;text-align:center;opacity:.8;font-weight:400;cursor:default;border-radius:5px}.tb b:hover{background:#ffffff22}.tb b.x{cursor:pointer}.tb b.x:hover{background:#d13b4a;opacity:1}
+.taskbar{flex:0 0 38px;display:flex;align-items:center;gap:6px;padding:0 8px;background:rgba(18,12,36,.86);backdrop-filter:blur(10px);border-top:1px solid rgba(255,255,255,.15);font:12px system-ui}
+.taskbar .st{background:linear-gradient(#8a55d6,#6a37ad);border-radius:8px;padding:6px 12px;font-weight:700}.taskbar .app{background:rgba(255,255,255,.14);border-bottom:2px solid #c9a2ff;border-radius:6px;padding:6px 12px}.taskbar .app.dim{background:none;border-color:transparent;opacity:.7}.taskbar .tray{margin-left:auto;opacity:.9;padding-right:6px}
+.desk{height:12vh;display:block}.desk .kb{position:absolute;left:50%;bottom:2.2vh;width:min(460px,60vw);height:6vh;transform:translateX(-50%);border-radius:10px;background:repeating-linear-gradient(90deg,#3a3a46 0 18px,#22222b 18px 20px),#2a2a33;background-size:100% 100%;box-shadow:0 6px 14px #000a,inset 0 2px 0 #55556a;border:2px solid #17171e}
+.desk .ms{position:absolute;left:calc(50% + min(290px,38vw));bottom:2.6vh;width:34px;height:52px;border-radius:17px 17px 20px 20px;background:linear-gradient(#4a4a58,#22222b);box-shadow:0 5px 10px #000a}
+.desk .cup{position:absolute;left:calc(50% - min(360px,48vw));bottom:3vh;font-size:30px;filter:drop-shadow(0 6px 5px #0008)}
+.desk .lamp{position:absolute;right:6vw;bottom:5vh;width:6px;height:80px;background:#222;border-radius:3px}.desk .lamp:before{content:"";position:absolute;left:-26px;top:-14px;width:56px;height:20px;border-radius:30px 30px 4px 4px;background:#ffd36b;box-shadow:0 0 60px 20px rgba(255,205,120,.35)}
+.tabs{padding:6px 8px 0;background:#241c42}.tabs button{border-radius:8px 8px 0 0}
