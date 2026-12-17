@@ -8,7 +8,7 @@ self.addEventListener('fetch', (e) => {
 });
 self.addEventListener('push', (e) => {
   let d = {}; try { d = e.data.json(); } catch { d = { title: 'Escritório', body: e.data?.text() || '' }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'Escritório na Cobertura', { body: d.body || '', icon: '/icon-192.png', badge: '/icon-192.png', data: d.data || {}, tag: d.data?.tag }));
+  e.waitUntil(self.registration.showNotification(d.title || 'Mulareks', { body: d.body || '', icon: '/icon-192.png', badge: '/icon-192.png', data: d.data || {}, tag: d.data?.tag }));
 });
 self.addEventListener('notificationclick', (e) => {
   e.notification.close(); const url = e.notification.data?.url || '/';

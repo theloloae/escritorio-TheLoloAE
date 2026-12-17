@@ -53,6 +53,20 @@ const cb = {
   try { await startLive(cfg, cb, ui); initPWA(cfg.vapidPublicKey); } catch (e) { console.error(e); msg.textContent = 'Falha ao conectar: ' + e.message; msg.className = 'err'; startDemo(cb); setTimeout(finish, 2500); }
 })();
 
+// ---------- telões com métricas reais da Mulareks ----------
+const kfmt = (n) => (n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1) + 'k' : String(Math.round(n)));
+function tvText(c, d, t) {
+  const rows = Object.values(S.quota || {}), total = rows.reduce((a, r) => a + r.allocated + r.extra_grant, 0), used = rows.reduce((a, r) => a + r.used, 0), tk = S.taskCounts || {}, day = new Date().toDateString();
+  const cnt = (k) => (S.log || []).filter((l) => l.kind === k && new Date(l.created_at).toDateString() === day).length, w = d.spr.cv.width, x0 = d.x - w / 2 + 3, y0 = d.y - 3 - d.spr.cv.height + 2;
+  c.save(); c.font = 'bold 4.4px monospace'; c.textBaseline = 'top'; c.beginPath(); c.rect(x0 - 2, y0 - 1, w - 2, d.spr.cv.height - 2); c.clip();
+  c.fillStyle = '#0d1a2e'; c.fillRect(x0 - 2, y0 - 1, w, d.spr.cv.height);
+  const line = (i, txt, col) => { c.fillStyle = col; c.fillText(txt, x0, y0 + 1 + i * 5.6); };
+  if (d.tv === 'tasks') { line(0, 'TAREFAS', '#35e0ff'); line(1, `feitas ${tk.done ?? 0}`, '#8fe3a0'); line(2, `andamento ${(tk.doing ?? 0) + (tk.in_review ?? 0)}`, '#ffe14a'); line(3, `fila ${tk.todo ?? 0}`, '#ff9fb1'); }
+  else if (d.tv === 'tok') { const p = total ? used / total : 0; line(0, 'TOKENS HOJE', '#35e0ff'); line(1, `${kfmt(used)}/${kfmt(total)}`, '#fff'); c.fillStyle = '#233a5c'; c.fillRect(x0, y0 + 13, w - 8, 3); c.fillStyle = p > 0.85 ? '#ff6b7d' : p > 0.6 ? '#ffe14a' : '#5fd68a'; c.fillRect(x0, y0 + 13, (w - 8) * Math.min(1, p), 3); line(3.3, `${Math.round(p * 100)}% usado`, '#cdbbf0'); }
+  else { line(0, 'MULAREKS · HOJE', '#d9a6ff'); line(1, `commits ${cnt('commit')}  merges ${cnt('merge')}`, '#8fe3a0'); line(2, `seguranca ${cnt('security')}`, '#ff9fb1'); line(3, `tarefas ${tk.done ?? 0}/${(tk.done ?? 0) + (tk.doing ?? 0) + (tk.todo ?? 0)}`, '#ffe14a'); line(4, `equipe ${sim.emps.filter((e) => e.id !== 'eloa' && !['left', 'offline'].includes(e.status)).length} online`, '#35e0ff'); }
+  c.globalAlpha = 0.06 + 0.03 * Math.sin(t * 3); c.fillStyle = '#fff'; c.fillRect(x0 - 2, y0 - 1 + ((t * 8) % d.spr.cv.height), w, 1); c.restore();
+}
+
 // ---------- luzes ----------
 function updateLights(dt) {
   const { occ, corr, any } = sim.occupancy(), after = spMin() >= 1080, k = Math.min(1, dt * 2.2), spots = [];
@@ -77,8 +91,8 @@ function frame(nowMs) {
   ctx.drawImage(staticCv, WORLD.x, WORLD.y);
   list.length = 0;
   for (const sg of WALLS) { const h = wallH(sg, wallMode); list.push({ y: sg.horiz ? sg.y1 : Math.max(sg.y1, sg.y2), fn: (c) => drawWall(c, sg, h) }); }
-  for (const it of scene.items) list.push({ y: it.sy ?? it.y, fn: (c) => { blit(c, it.spr, it.x, it.y); if (it.elevator !== undefined) drawElev(c, it.x, it.y, sim.elev[it.elevator].open); } });
-  if (wallMode !== 'down') for (const d of scene.wall) list.push({ y: d.y + 0.6, fn: (c) => { if (d.neon) { c.fillStyle = '#2a1650'; c.fillRect(d.x - 38, d.y - 20, 76, 14); c.fillStyle = '#d9a6ff'; c.font = 'bold 8px monospace'; c.textAlign = 'center'; c.fillText(d.neon, d.x, d.y - 10); c.textAlign = 'left'; c.strokeStyle = '#b45cff'; c.strokeRect(d.x - 38.5, d.y - 20.5, 77, 14); } else blit(c, d.spr, d.x, d.y - 3); } });
+  for (const it of scene.items) list.push({ y: it.sy ?? it.y, fn: (c) => { c.shadowColor = 'rgba(25,10,45,.3)'; c.shadowBlur = 3 * dpr; c.shadowOffsetY = 1.5 * dpr; blit(c, it.spr, it.x, it.y); c.shadowColor = 'transparent'; if (it.elevator !== undefined) drawElev(c, it.x, it.y, sim.elev[it.elevator].open); } });
+  if (wallMode !== 'down') for (const d of scene.wall) list.push({ y: d.y + 0.6, fn: (c) => { if (d.neon) { c.fillStyle = '#2a1650'; c.fillRect(d.x - 38, d.y - 20, 76, 14); c.fillStyle = '#d9a6ff'; c.font = 'bold 8px monospace'; c.textAlign = 'center'; c.fillText(d.neon, d.x, d.y - 10); c.textAlign = 'left'; c.strokeStyle = '#b45cff'; c.strokeRect(d.x - 38.5, d.y - 20.5, 77, 14); } else { blit(c, d.spr, d.x, d.y - 3); if (d.tv) tvText(c, d, t); } } });
   sim.collect(list, t); list.sort((a, b) => a.y - b.y); for (const it of list) it.fn(ctx);
   sunRays(ctx, t); if (wallMode !== 'down') windowRain(ctx, t, wallH({ k: 'window', back: true }, wallMode));
   ctx.restore();

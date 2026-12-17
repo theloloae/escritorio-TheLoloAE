@@ -10,7 +10,7 @@ function demoQuota() {
   q.ceo_direct = { employee_id: 'ceo_direct', allocated: 14400, extra_grant: 0, borrowed_in: 0, lent_out: 0, used: Math.round(14400 * f * 0.2) };
   S.quota = q; emit('quota');
 }
-export const loadQuota = async () => { if (S.demo) return demoQuota(); const { data } = await S.sb.from('quota_daily').select('*').eq('date', today()); S.quota = Object.fromEntries((data || []).map((r) => [r.employee_id, r])); emit('quota'); };
+export const loadQuota = async () => { if (S.demo) { S.taskCounts = { done: 14, doing: 3, in_review: 1, todo: 6 }; return demoQuota(); } S.sb.from('tasks').select('status').limit(1000).then(({ data }) => { const k = {}; for (const r of data || []) k[r.status] = (k[r.status] || 0) + 1; S.taskCounts = k; }); const { data } = await S.sb.from('quota_daily').select('*').eq('date', today()); S.quota = Object.fromEntries((data || []).map((r) => [r.employee_id, r])); emit('quota'); };
 const SEED = [
   ['helena', 'Helena Vasconcelos', 'Gerente de Projetos & Tech Lead', 'own', 'alta', 'pro', 'SUV Preto VIP'], ['viktor', 'Viktor Rezende', 'Supervisor de QA & Segurança', 'own', 'alta', 'pro', 'Sedan Esportivo Prata'],
   ['icaro', 'Ícaro Nogueira', 'Analista de RH & Controlador de Verba', 'own', 'alta', 'flash-lite', 'Sedan Híbrido Branco'], ['luna', 'Luna Silveira', 'Designer UI/UX & Front-end', 'own', 'media', 'flash', 'Hatch Azul-Turquesa'],

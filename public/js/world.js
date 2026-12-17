@@ -198,6 +198,11 @@ export const reception = () => memo('rec', () => S(96, 34, (c) => {
   R(c, 6, 0, 16, 9, '#23262e'); R(c, 7, 1, 14, 6, '#35e0ff'); R(c, 13, 9, 2, 2, '#444'); R(c, 70, 4, 6, 5, '#c46a3a'); leafBlob(c, 73, 3, 4); R(c, 40, 3, 10, 6, '#fff'); R(c, 42, 4, 6, 1, '#999');
 }));
 export const elevFrame = () => memo('ef', () => S(36, 44, (c) => { R(c, 0, 0, 36, 44, '#aeb6bf'); R(c, 2, 4, 32, 40, '#20242c'); R(c, 6, 0, 24, 3, '#222'); R(c, 8, 1, 3, 1, '#ff5a4d'); R(c, 24, 1, 3, 1, '#4aff6a'); }));
+export const elevCore = () => memo('ecore', () => S(88, 54, (c) => {
+  R(c, 0, 8, 88, 46, '#d9d4cc'); R(c, 0, 0, 88, 8, '#f1ede6'); R(c, 0, 8, 88, 1, '#fff'); R(c, 0, 50, 88, 4, '#a9a39a'); R(c, 0, 0, 2, 54, '#bdb7ae'); R(c, 86, 0, 2, 54, '#bdb7ae');
+  for (const x0 of [6, 46]) { R(c, x0, 11, 36, 43, '#8a929c'); R(c, x0 + 2, 13, 32, 41, '#14171d'); R(c, x0 + 2, 13, 32, 3, '#0b0d11'); R(c, x0 + 2, 13, 2, 41, '#0b0d11'); R(c, x0 + 12, 9, 12, 3, '#1d2027'); R(c, x0 + 14, 10, 3, 1, '#ff5a4d'); R(c, x0 + 19, 10, 3, 1, '#4aff6a'); }
+  R(c, 42, 24, 4, 6, '#3a3f4a'); R(c, 43, 25, 2, 2, '#ffd86b');
+}), 44);
 export function drawElev(c, x, y, open) {   // x,y = base-centro
   const g = Math.round(open * 15);
   R(c, x - 15, y - 40, 15 - g, 40, '#c4ccd4'); R(c, x + g, y - 40, 15 - g, 40, '#c4ccd4'); R(c, x - 15, y - 40, 1, 40, '#8f98a2'); R(c, x + 14, y - 40, 1, 40, '#8f98a2'); R(c, x - 1, y - 40, 2, 40, '#7b848e');
@@ -380,13 +385,13 @@ export function buildItems(emps, L) {
   add(table(116, 30, '#9a6a3c'), T.x, T.y);
   for (const x of [90, 110, 130, 150, 170]) { add(chair('#2f3340'), x, 264, { sy: 252 }); add(chairBack('#2f3340'), x, 308); }
   add(chair('#2f3340'), 58, 282); add(chair('#2f3340'), 202, 282);
-  dec(whiteboard(60, 22, 'flow'), 92, 204); dec(wallTV(40, 20), 162, 204);
+  dec(whiteboard(60, 22, 'flow'), 92, 204); wall.push({ spr: wallTV(40, 20), x: 162, y: 204, tv: 'tasks' });
   add(plant('lg'), 54, 330); add(plant('lg'), 206, 330); add(plant('md'), 56, 226); add(counter(36), 196, 232); add(coffeeM(), 192, 220);
   // Sala Grande
   for (const [i, x] of [[0, 262], [1, 676]]) { add(plant('lg'), x, 372); void i; }
   add(plant('md'), 252, 226); add(plant('md'), 690, 226); add(printer(), 262, 232 + 12); add(cooler(), 676, 242);
   add(plant('sm'), 360, 288); add(plant('sm'), 570, 288);
-  dec(clock(), 470, 204); dec(whiteboard(50, 22, 'chart'), 350, 204); dec(wallTV(42, 22), 590, 204); dec(cork(34, 22, 8), 260, 204); dec(art('book'), 660, 204);
+  dec(clock(), 470, 204); dec(whiteboard(50, 22, 'chart'), 350, 204); wall.push({ spr: wallTV(42, 22), x: 590, y: 204, tv: 'tok' }); dec(cork(34, 22, 8), 260, 204); dec(art('book'), 660, 204);
   // Copa
   add(counter(122), 810, 228); add(coffeeM(), 770, 217); add(micro(), 818, 214); add(sink(), 856, 228); add(fridge(), 916, 232); add(shelf(26, 9), 944, 232);
   dec(cork(44, 26, 5), 800, 204); dec(clock(), 860, 204);
@@ -402,9 +407,9 @@ export function buildItems(emps, L) {
   // Almoxarifado/TI
   add(rack(), 740, 492); add(rack(), 762, 492); add(shelf(32, 20), 800, 492); add(boxes(), 850, 520); add(cabinet(), 900, 492); add(cabinet(), 920, 492);
   // Hall
-  add(elevFrame(), 396, 436, { elevator: 0 }); add(elevFrame(), 436, 436, { elevator: 1 });
+  add(elevCore(), 416, 453, { sy: 447 }); add(S(1, 1, () => {}), 396, 453, { elevator: 0, sy: 447.5 }); add(S(1, 1, () => {}), 436, 453, { elevator: 1, sy: 447.5 });
   add(reception(), 560, 504); add(sofa(48, '#7a6fa8'), 420, 530); add(plant('lg'), 372, 470); add(plant('lg'), 628, 530); add(plant('md'), 372, 530);
-  dec(flat(76, 12, '#241338'), 560, 414); wall.push({ neon: 'COBERTURA', x: 560, y: 414 });
+  dec(flat(76, 12, '#241338'), 560, 414); wall.push({ neon: 'MULAREKS', x: 560, y: 414 }); wall.push({ spr: wallTV(60, 26), x: 640, y: 414, tv: 'mul' });
   // Corredores
   add(plant('lg'), 52, 188); add(bench(40), 100, 342); add(plant('md'), 232, 395); add(plant('md'), 702, 396); add(plant('lg'), 948, 194); add(plant('md'), 52, 548 - 0);
   add(bench(44), 150, 530); add(plant('lg'), 220, 522); add(plant('lg'), 700, 522); add(bench(40), 540, 394);
