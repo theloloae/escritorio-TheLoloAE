@@ -113,8 +113,10 @@ function modeB(root) {
   const talk = (id, t) => { const c = cells[id]; if (!c) return; $('.sp', c).textContent = t; c.classList.add('talk'); setTimeout(() => c.classList.remove('talk'), 6000); };
   act($('#sy', root), async () => { const t = $('#tx', root).value.trim(); if (!t) return; $('#tx', root).value = ''; log(t); const r = await api('meeting', { method: 'POST', body: { action: 'say', text: t } }); for (const x of r.replies || []) { const e = empById(x.employee_id); log(x.text, e && first(e)); talk(x.employee_id, x.text); } });
   $('#tx', root).onkeydown = (e) => { if (e.key === 'Enter') $('#sy', root).click(); };
-  act($('#en', root), async () => { const r = await api('meeting', { method: 'POST', body: { action: 'end', closing: $('#cl', root).value.trim() } });
-    const O = window.Office; if (S.demo) for (const id of m.participants) O.setEmp(id, { status: 'working' }); O.setEmp('eloa', { status: 'working' }); S.meeting = null; S.settings = null; closeFP(); toast(r.summary ? 'Reunião encerrada: ' + String(r.summary).slice(0, 90) : 'Reunião encerrada'); });
+  act($('#en', root), async () => {
+    let r = {}; const lim = new Promise((_, rej) => setTimeout(() => rej(new Error('tempo esgotado')), 45000));
+    try { r = await Promise.race([api('meeting', { method: 'POST', body: { action: 'end', closing: $('#cl', root).value.trim() } }), lim]); } catch (e) { toast('Encerrei a reunião localmente; o resumo pode não ter sido gerado: ' + e.message, 1); }
+    const O = window.Office; if (S.demo) for (const id of m.participants) O.setEmp(id, { status: 'working' }); O.setEmp('eloa', { status: 'working' }); S.meeting = null; S.settings = null; closeFP(); if (r.summary) toast('Reunião encerrada: ' + String(r.summary).slice(0, 90)); });
   log('Reunião aberta. Você está na cabeceira da mesa.');
 }
 
