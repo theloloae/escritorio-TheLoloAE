@@ -108,6 +108,12 @@ function frame(nowMs) {
   for (const it of scene.items) list.push({ y: it.sy ?? it.y, fn: (c) => { blit(c, it.spr, it.x, it.y); if (it.elevator !== undefined) drawElev(c, it.x, it.y, sim.elev[it.elevator].open); } });
   if (wallMode !== 'down') for (const d of scene.wall) list.push({ y: d.y + 0.6, fn: (c) => { if (d.neon) { c.fillStyle = '#2a1650'; c.fillRect(d.x - 38, d.y - 20, 76, 14); c.fillStyle = '#d9a6ff'; c.font = 'bold 8px monospace'; c.textAlign = 'center'; c.fillText(d.neon, d.x, d.y - 10); c.textAlign = 'left'; c.strokeStyle = '#b45cff'; c.strokeRect(d.x - 38.5, d.y - 20.5, 77, 14); } else { blit(c, d.spr, d.x, d.y - 3); if (d.tv) tvText(c, d, t); } } });
   sim.collect(list, t); list.sort((a, b) => a.y - b.y); for (const it of list) it.fn(ctx);
+  if (!lite) { // efeitos visuais leves: reflexo da água na piscina + brilho pulsante no fliperama
+    ctx.save(); ctx.beginPath(); ctx.rect(684, 816, 220, 64); ctx.clip();
+    for (let i = 0; i < 5; i++) { const ph = (t * 14 + i * 46) % 260 - 20; ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fillRect(684 + ph, 820 + i * 11, 34, 2); }
+    ctx.restore();
+    const g = 0.55 + Math.sin(t * 3) * 0.25; ctx.save(); ctx.globalAlpha = g; ctx.fillStyle = '#35e0ff'; ctx.beginPath(); ctx.arc(945, 364, 9, 0, 7); ctx.fill(); ctx.restore();
+  }
   sunRays(ctx, t); if (wallMode !== 'down') windowRain(ctx, t, wallH({ k: 'window', back: true }, wallMode));
   ctx.restore();
   lighting(ctx, ov, { zoom: cam.z * 1, cx: cam.x, cy: cam.y, W, H, dpr }, lights, spots, sim, t);
@@ -147,7 +153,12 @@ cv.addEventListener('pointermove', (e) => {
     if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch) cam.tz = clamp(cam.tz * (d / pinch), minZ(), 5); pinch = d; } return; }
   hover = pick(e.clientX, e.clientY); cv.classList.toggle('hand', !!hover);
   if (hover) { const a = hover.a; tip.style.display = 'block'; tip.style.left = Math.min(e.clientX + 14, W - 250) + 'px'; tip.style.top = e.clientY + 14 + 'px';
-    tip.innerHTML = a ? `<b>${a.emp.name}</b>${a.emp.role}<br><i>${a.emp.status} · ${a.emp.mood}</i><br>${a.emp.mood_reason || ''}` : hover.kind === 'notebook' ? '<b>📓 Caderneta de tarefas</b>clique para abrir' : hover.kind === 'mural' ? '<b>📌 Mural de Conquistas & Bugs</b>clique para abrir' : '<b>💻 Computador da Diretoria</b>clique para abrir'; } else tip.style.display = 'none';
+    tip.innerHTML = a ? `<b>${a.emp.name}</b>${a.emp.role}<br><i>${a.emp.status} · ${a.emp.mood}</i><br>${a.emp.mood_reason || ''}` : ({
+      notebook: '<b>📓 Caderneta de tarefas</b>clique para abrir', mural: '<b>📌 Mural de Conquistas & Bugs</b>clique para abrir',
+      pool: '<b>🏊 Área da piscina</b>clique para relaxar', arcade: '<b>🕹️ Fliperama</b>clique para jogar',
+      pet: '<b>🐶 ' + (localStorage.getItem('dog.name') || 'Cachorro do escritório') + '</b>clique para interagir',
+      'ceo-desk': '<b>💻 Computador da Diretoria</b>clique para abrir',
+    })[hover.kind] || '<b>🏢 Objeto do escritório</b>'; } else tip.style.display = 'none';
 });
 const up = (e) => { const was = ptrs.size; ptrs.delete(e.pointerId); pinch = 0; cv.classList.remove('drag');
   if (was === 1 && moved < 6) { const h = pick(e.clientX, e.clientY); if (h) emit(h.kind === 'actor' ? 'office:employee' : h.kind === 'notebook' ? 'office:notebook' : h.kind === 'mural' ? 'office:mural' : h.kind === 'pet' ? 'office:pet' : h.kind === 'arcade' ? 'office:arcade' : h.kind === 'pool' ? 'office:pool' : 'office:ceo-desk', { id: h.a?.id || h.id }); } };
