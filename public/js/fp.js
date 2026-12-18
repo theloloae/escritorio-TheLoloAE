@@ -168,11 +168,51 @@ function modeM(root) {
 }
 
 // ---------- Navegador simulado (conteúdo do mundo da Mulareks) ----------
+// RNG com seed no dia de hoje: mesmo conteúdo o dia inteiro, novo a cada virada de dia — sem precisar de servidor.
+function seeded(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) h = (h ^ str.charCodeAt(i)) * 16777619 | 0; return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 100000) / 100000; }; }
+function pickN(rng, arr, n) { const a = [...arr]; const out = []; while (out.length < n && a.length) out.push(a.splice(Math.floor(rng() * a.length), 1)[0]); return out; }
+function tplFill(t, rng) { const names = staff().map(first); return t.replace('{E}', names[Math.floor(rng() * names.length)] || 'alguém da equipe').replace('{N}', String(2 + Math.floor(rng() * 28))); }
+const NEWS_POOL = ['Mulareks lança painel de métricas ao vivo|Startup de criação de sites chega a {N} entregas no trimestre', 'Concorrente Pixelwave capta R$ {N} mi|Rival aposta em sites com IA e corta preço em {N}%', 'Bolsa fecha em alta puxada por tecnologia|Índice sobe {N}% com otimismo em startups de software', '{E} vira destaque interno do mês|Equipe elogia produtividade na daily de hoje', 'Setor de hospedagem web cresce {N}%|Demanda por sites rápidos aumenta no trimestre', 'Prêmio "Escritório do Ano" tem a Mulareks entre os cotados|Resultado sai na próxima semana', 'Cliente famoso fecha contrato com a Mulareks|Detalhes ainda em sigilo, dizem fontes', 'Pixelwave sofre instabilidade e perde clientes|Usuários reclamam de lentidão nas redes sociais', 'Mercado de sites: freelancers pressionados|Pesquisa aponta queda de {N}% em orçamentos pequenos'];
+const VID_POOL = ['Como montamos um site em 1 dia 🛠️|code', 'Reagindo ao código do {E} 😂|code', 'O cachorro da copa rouba o show 🐶|dog', 'Bastidores da reunião de hoje 🗓️|people', 'Top 5 bugs mais engraçados da semana 🐛|code', 'A daily em 60 segundos ⏱️|chart', '{E} explica a cota de tokens em 1 minuto 💡|chart', 'Tour pela cobertura: conheça o escritório 🏢|people'];
+function drawScene(ctx, w, h, style, t) {
+  ctx.fillStyle = '#0c0f16'; ctx.fillRect(0, 0, w, h);
+  if (style === 'code') { ctx.font = (h * 0.11) + 'px monospace'; const cols = ['#35e0ff', '#ff6f91', '#9be67a', '#e6c84a'];
+    for (let i = 0; i < 6; i++) { const y = ((t * 14 + i * (h / 6)) % (h + 20)) - 10; ctx.fillStyle = cols[i % cols.length]; ctx.fillRect(w * 0.08, y, w * (0.25 + 0.5 * ((i * 37) % 10) / 10), h * 0.05); }
+  } else if (style === 'dog') { ctx.fillStyle = '#6b4a2c'; ctx.fillRect(0, h * 0.55, w, h * 0.45);
+    const bx = w * 0.5 + Math.sin(t * 3) * w * 0.12; ctx.fillStyle = '#caa06a'; ctx.beginPath(); ctx.ellipse(bx, h * 0.5, w * 0.1, h * 0.16, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#4a3220'; ctx.beginPath(); ctx.ellipse(bx - w * 0.08, h * 0.38, w * 0.035, h * 0.1, -0.4, 0, 7); ctx.fill();
+  } else if (style === 'chart') { ctx.strokeStyle = '#5fd68a'; ctx.lineWidth = Math.max(2, h * 0.03); ctx.beginPath();
+    for (let x = 0; x <= w; x += w / 24) { const y = h * 0.7 - Math.sin(x * 0.04 + t * 2) * h * 0.18 - (x / w) * h * 0.2; x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.stroke();
+  } else { for (let i = 0; i < 4; i++) { const bx = w * (0.2 + i * 0.2), by = h * 0.55 + Math.sin(t * 2 + i) * h * 0.04; ctx.fillStyle = ['#e6a06a', '#caa06a', '#f1c27d', '#8d6246'][i]; ctx.beginPath(); ctx.ellipse(bx, by, w * 0.07, h * 0.12, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#3b2a20'; ctx.beginPath(); ctx.ellipse(bx, by - h * 0.14, w * 0.045, h * 0.05, 0, 0, 7); ctx.fill(); } }
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(0, 0, w, h * 0.08); ctx.fillRect(0, h * 0.92, w, h * 0.08);
+}
 async function tNV(p) {
-  const news = [['Mulareks lança painel de métricas ao vivo', 'Startup de criação de sites chega a 14 entregas no trimestre'], ['Concorrente Pixelwave capta R$ 8 mi', 'Rival aposta em sites com IA e corta preço em 20%'], ['Bolsa fecha em alta puxada por tecnologia', 'Índice sobe 1,2% com otimismo em startups de software'], ['Mercado de sites: freelancers pressionados', 'Pesquisa fictícia aponta queda de 15% em orçamentos pequenos']];
-  const stocks = [['MLRK3 · Mulareks', '+2,4%'], ['PXWV4 · Pixelwave', '-1,1%'], ['NETX · Índice de tecnologia', '+0,6%']];
-  const vids = [['Como montamos um site em 1 dia 🛠️', '12 mil views'], ['Reagindo ao código da Viktor 😂', '8 mil views'], ['O cachorro da copa rouba o show 🐶', '40 mil views']];
-  p.innerHTML = `<h3>🌐 Notícias</h3><div class="lst">${news.map(([t, d]) => `<div class="it"><span><b>${esc(t)}</b><br><small>${esc(d)}</small></span></div>`).join('')}</div><h3 style="margin-top:12px">📈 Bolsa</h3><div class="lst">${stocks.map(([s, v]) => `<div class="it"><span>${esc(s)}</span><b style="color:${v.startsWith('-') ? '#ff6b7d' : '#5fd68a'}">${v}</b></div>`).join('')}</div><h3 style="margin-top:12px">▶ Vídeos</h3><div class="lst">${vids.map(([t, v]) => `<div class="it"><span>${esc(t)}</span><small>${v}</small></div>`).join('')}</div><h3 style="margin-top:12px">🧭 Rede social</h3><div class="tip">Ainda em construção: o feed interno da equipe entra na próxima rodada.</div>`;
+  const day = new Date().toISOString().slice(0, 10), rng = seeded('nv' + day);
+  const news = pickN(rng, NEWS_POOL, 4).map((x) => x.split('|').map((s) => tplFill(s, rng)));
+  const stocks = ['MLRK3 · Mulareks', 'PXWV4 · Pixelwave', 'NETX · Índice de tecnologia', 'WEB11 · ETF de hospedagem'].map((s) => { const v = (rng() * 7 - 2.5).toFixed(1); return [s, (v >= 0 ? '+' : '') + v.replace('.', ',') + '%']; });
+  const vids = pickN(rng, VID_POOL, 4).map((x) => { const [t, style] = x.split('|'); return { title: tplFill(t, rng), style, views: (1 + Math.floor(rng() * 48)) + ',' + Math.floor(rng() * 9) + ' mil', dur: (1 + Math.floor(rng() * 8)) + ':' + String(Math.floor(rng() * 60)).padStart(2, '0') }; });
+  const grid = vids.map((v, i) => `<div class="vcard" data-i="${i}" style="cursor:pointer;margin-bottom:8px"><canvas width="160" height="90" style="width:100%;border-radius:6px;display:block"></canvas><b style="font-size:12px">${esc(v.title)}</b><br><small>Mulareks TV · ${v.views} visualizações</small></div>`).join('');
+  p.innerHTML = `<h3>🌐 Notícias</h3><div class="lst">${news.map(([t, d]) => `<div class="it"><span><b>${esc(t)}</b><br><small>${esc(d)}</small></span></div>`).join('')}</div><h3 style="margin-top:12px">📈 Bolsa</h3><div class="lst">${stocks.map(([s, v]) => `<div class="it"><span>${esc(s)}</span><b style="color:${v.startsWith('-') ? '#ff6b7d' : '#5fd68a'}">${v}</b></div>`).join('')}</div><h3 style="margin-top:12px">▶ Mulareks TV</h3><div id="vg" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${grid}</div><div id="vp" style="display:none"></div><h3 style="margin-top:12px">🧭 Rede social</h3><div class="tip">Ainda em construção: o feed interno da equipe entra na próxima rodada.</div>`;
+  const cards = [...p.querySelectorAll('.vcard')];
+  cards.forEach((c, i) => { const cv = c.querySelector('canvas'); drawScene(cv.getContext('2d'), 160, 90, vids[i].style, i); });
+  cards.forEach((c, i) => (c.onclick = () => openPlayer(i)));
+  const openPlayer = (i) => { const v = vids[i], vg = $('#vg', p), vp = $('#vp', p);
+    vg.style.display = 'none'; vp.style.display = 'block';
+    vp.innerHTML = `<button class="btn" id="vb">‹ Voltar aos vídeos</button><canvas id="vc" width="320" height="180" style="width:100%;border-radius:8px;display:block;margin-top:6px"></canvas>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:6px"><button class="btn" id="vpp">⏸</button><div style="flex:1;height:5px;background:#30344a;border-radius:3px;overflow:hidden"><div id="vbar" style="height:100%;width:0%;background:#35e0ff"></div></div><small id="vtime">0:00 / ${v.dur}</small></div>
+      <b style="display:block;margin-top:8px">${esc(v.title)}</b><small>Mulareks TV · ${v.views} visualizações</small>`;
+    const cv2 = $('#vc', vp).getContext('2d'); const [m, sec] = v.dur.split(':').map(Number), total = m * 60 + sec;
+    let playing = true, t0 = performance.now(), elapsed = 0;
+    const tick = (now) => { if (!vp.isConnected || vp.style.display === 'none') return;
+      if (playing) { elapsed = Math.min(total, elapsed + (now - t0) / 1000); t0 = now; } else t0 = now;
+      drawScene(cv2, 320, 180, v.style, elapsed); const pct = Math.min(100, (elapsed / total) * 100);
+      const bar = $('#vbar', vp), tm = $('#vtime', vp); if (bar) bar.style.width = pct + '%'; if (tm) tm.textContent = `${Math.floor(elapsed / 60)}:${String(Math.floor(elapsed % 60)).padStart(2, '0')} / ${v.dur}`;
+      if (elapsed >= total) elapsed = 0;
+      requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+    $('#vpp', vp).onclick = () => { playing = !playing; $('#vpp', vp).textContent = playing ? '⏸' : '▶'; };
+    $('#vb', vp).onclick = () => { vp.style.display = 'none'; vp.innerHTML = ''; vg.style.display = 'grid'; };
+  };
 }
 // ---------- Mapa mental no quadro branco (salvo no navegador) ----------
 function renderMM(root) {
