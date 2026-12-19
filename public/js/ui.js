@@ -12,7 +12,7 @@ export const closeModal = () => $('#modal').classList.remove('open');
 $('#modal').addEventListener('pointerdown', (e) => { if (e.target.id === 'modal') closeModal(); });
 
 // ---------- barra de tokens ----------
-const BUDGET_END = 1070, RESET = 510;   // 17:50 e 08:30 (America/Sao_Paulo)
+const RESET = 0;   // 00:00 (America/Sao_Paulo) — hora em que a cota do dia é renovada
 function drawBar() {
   const rows = Object.values(S.quota), budget = S.settings?.daily_budget || 180000; if (!rows.length) { $('#tok').textContent = `⚡ ${fmt(budget)} / ${fmt(budget)} tokens`; $('#barf').style.width = '100%'; $('#ceoRes').textContent = 'Cota de hoje sendo criada (00:00)'; return; }
   const total = rows.reduce((a, r) => a + r.allocated + r.extra_grant, 0) || S.budget, rem = rows.reduce((a, r) => a + Math.max(0, left(r)), 0);
@@ -23,10 +23,9 @@ function drawBar() {
 function tick() {
   const parts = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(new Date());
   $('#clock').textContent = env.hour != null ? String(env.hour).padStart(2, '0') + ':00:00' : parts;
-  const m = spMin(), sh = $('#shift'); sh.className = ''; sh.id = 'shift';
-  if (m < 540) { sh.textContent = 'Pré-expediente'; sh.classList.add('off'); } else if (m < 1080) sh.textContent = 'Expediente'; else if (m < 1260) { sh.textContent = 'Hora extra'; sh.classList.add('ot'); } else { sh.textContent = 'Encerrado'; sh.classList.add('off'); }
-  const to = m < BUDGET_END ? [BUDGET_END - m, 'até 17:50'] : [(RESET + 1440 - m) % 1440, 'até o reinício 08:30'];
-  $('#cd').textContent = `⏳ ${Math.floor(to[0] / 60)}h${String(to[0] % 60).padStart(2, '0')} ${to[1]}`;
+  const m = spMin(), sh = $('#shift'); sh.className = ''; sh.id = 'shift'; sh.textContent = '🏢 Plantão 24h';
+  const to = (RESET + 1440 - m) % 1440;
+  $('#cd').textContent = `⏳ ${Math.floor(to / 60)}h${String(to % 60).padStart(2, '0')} até a cota renovar`;
   const w = wx(), night = m < 360 || m >= 1110; $('#wx').textContent = { clear: night ? '🌙 Céu limpo' : '☀️ Ensolarado', cloud: '☁️ Nublado', rain: '🌧️ Chuva', storm: '⛈️ Tempestade' }[w] || '☀️';
 }
 audio.setContext(() => ({ rain: ['rain', 'storm'].includes(wx()), night: spMin() < 360 || spMin() >= 1110 }));

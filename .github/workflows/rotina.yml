@@ -3,10 +3,9 @@ name: Rotina do escritório
 # Configure em Settings → Secrets and variables → Actions: APP_URL (ex.: https://seu-app.vercel.app) e CRON_SECRET.
 on:
   schedule:
-    - cron: '0 3 * * *'       # 00:00 BRT  cota do dia criada (já existe de madrugada)
-    - cron: '5 11 * * *'      # 08:05 BRT  daily
-    - cron: '*/10 11-23 * * *' # 08:00–20:50 BRT: expediente e hora extra
-    - cron: '0 0 * * *'
+    - cron: '0 3 * * *'   # 00:00 BRT  cota do dia criada (já existe de madrugada)
+    - cron: '5 11 * * *'  # 08:05 BRT  daily
+    - cron: '*/10 * * * *' # escritório 24h: todo o dia, a cada 10 min
   workflow_dispatch:
 jobs:
   rotina:

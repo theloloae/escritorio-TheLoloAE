@@ -61,7 +61,6 @@ export class Sim {
     const a = this.actors.get(e.id); if (!a) return; a.emp = e; const car0 = this.cars.get(e.id), want = PRESENT(e.status);
     a.want = this.desire(a);
     if (want && !a.present && car0.state === 'gone') {
-      if (outHours()) return; // fora do expediente ninguém chega de carro
       if (snap) { car0.state = 'parked'; car0.x = a.slot.x; car0.y = a.slot.y; this.place(a); }
       else { this.driveIn(a); }
     } else if (want && !a.present && car0.state === 'out') { a.pendingArrive = true; }
