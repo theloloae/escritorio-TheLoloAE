@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { allocateTokens, ceoReserve, remaining, hourCap, negotiateLoan, scanSecrets, parseJson } from '../lib/pure.js';
-import { nowParts, phase, hoursLeft } from '../lib/time.js';
+import { nowParts, hoursLeft } from '../lib/time.js';
 const emps = [...['helena', 'viktor', 'icaro'].map((id) => ({ id, priority: 'alta' })), ...['luna', 'caio'].map((id) => ({ id, priority: 'media' })),
   ...['maya', 'theo', 'nina', 'beto', 'gabi'].map((id) => ({ id, priority: 'baixa' }))];
 test('fatias: 15% / 11,5% / 2,4% de 180k e reserva 20%', () => {
@@ -16,8 +16,7 @@ test('cota e teto por hora', () => {
 });
 test('fuso e fases (UTC-3)', () => {
   const t = nowParts(new Date('2026-12-14T12:05:00Z')); assert.deepEqual([t.date, t.minutes], ['2026-12-14', 545]);
-  // Escritório 24h: sempre em expediente; a cota se espalha pelas horas restantes do dia (até meia-noite).
-  assert.equal(phase(470), 'work'); assert.equal(phase(1079), 'work'); assert.equal(phase(1260), 'work');
+  // Escritório 24h: a cota se espalha pelas horas restantes do dia (até meia-noite).
   assert.equal(hoursLeft(540), 15);
 });
 test('empréstimo: Gabi cede; ninguém cede se todos zerados', () => {
